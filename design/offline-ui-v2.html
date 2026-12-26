@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线下邂逅 · UI 方案</title>
+<style>
+  :root{
+    --g:#07C160; --g-ink:#07A653; --g-soft:#E7F8EE;
+    --ink:#191919; --sub:#7F7F7F; --faint:#9AA0A8; --line:#EBEDF0;
+    --page:#F0F2F5; --card:#FFFFFF;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  button{font-family:inherit;border:0;background:none;padding:0;cursor:default}
+  .page{max-width:1360px;margin:0 auto;padding:40px 24px 64px}
+
+  /* ---------- header ---------- */
+  .phead{padding:4px 6px 22px}
+  .eyebrow{font-size:12px;letter-spacing:.14em;color:#8A929E;font-weight:600;margin-bottom:10px}
+  .phead h1{margin:0;font-size:30px;letter-spacing:-.01em;font-weight:700;line-height:1.25}
+  .lede{margin:12px 0 0;max-width:860px;font-size:14px;line-height:1.75;color:#4B5360}
+  .lede code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;background:#E6E9EE;color:#2E3644;padding:1px 6px;border-radius:4px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .chips span{font-size:12px;color:#3F4754;background:#fff;border:1px solid #E2E6EC;border-radius:999px;padding:5px 12px}
+
+  /* ---------- flow card ---------- */
+  .flow-card{background:var(--card);border:1px solid #E3E7EE;border-radius:16px;padding:18px 22px 16px;margin-bottom:44px;box-shadow:0 1px 2px rgba(20,28,44,.04)}
+  .flow-cap{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .flow-cap b{font-size:14px;font-weight:600}
+  .flow-cap span{font-size:12px;color:#8A929E}
+  .flow-svg{display:block;width:100%;height:auto}
+  .flow-notes{display:flex;flex-wrap:wrap;gap:8px 20px;border-top:1px solid #EFF1F4;margin-top:10px;padding-top:12px;font-size:12px;color:#6B7380;line-height:1.5}
+  .flow-notes em{font-style:normal;color:#3F4754;font-weight:600;margin-right:4px}
+
+  /* ---------- gallery ---------- */
+  .gallery{display:grid;grid-template-columns:repeat(3,391px);gap:48px 34px;justify-content:center}
+  .shot{margin:0;width:391px}
+  .cap{margin-top:18px;padding:0 3px}
+  .cap .no{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;background:#DDE2E9;color:#39424F;font-size:11.5px;font-weight:700;margin-right:7px;vertical-align:1.5px}
+  .cap h3{display:inline;font-size:15px;font-weight:600;margin:0;letter-spacing:-.005em}
+  .cap p{margin:7px 0 0;font-size:12.5px;line-height:1.68;color:#6B7380}
+  .cap p code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;background:#E6E9EE;color:#2E3644;padding:0 4px;border-radius:3px}
+
+  /* ---------- phone shell ---------- */
+  .phone{
+    width:391px;padding:8px;border-radius:50px;
+    background:linear-gradient(155deg,#34373d 0%,#15171b 45%,#0d0e11 100%);
+    box-shadow:0 26px 50px -18px rgba(18,26,44,.36), 0 4px 12px rgba(18,26,44,.14), inset 0 0 0 1px rgba(255,255,255,.06);
+  }
+  .scr{position:relative;width:375px;height:772px;border-radius:42px;overflow:hidden;background:#EDEDED;display:flex;flex-direction:column;font-size:15px;line-height:1.4;color:var(--ink)}
+
+  /* ---------- status bar ---------- */
+  .sbar{height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:2px 24px 0 28px;font-size:13px;font-weight:600;letter-spacing:.01em;color:#191919;position:relative;z-index:8}
+  .sbar .tm{font-variant-numeric:tabular-nums}
+  .sicons{display:flex;align-items:center;gap:5px}
+  .sicons svg{display:block;height:11px;width:auto}
+  .sicons .bat{height:12px}
+  .sbar.on-dark{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+  /* ---------- nav ---------- */
+  .nav{height:48px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 6px 0 4px;background:#EDEDED;position:relative;z-index:7}
+  .nav .nt{position:absolute;left:50%;transform:translateX(-50%);font-size:17px;font-weight:600;color:#191919;white-space:nowrap;letter-spacing:-.005em}
+  .iconbtn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#191919}
+  .nav-txt{min-width:44px;height:36px;display:flex;align-items:center;justify-content:center;font-size:15px;color:#576B95}
+  .nav .ph{width:36px;height:36px;flex:none}
+  svg.ic{display:block}
+  .ic18{width:18px;height:18px}
+  .ic20{width:20px;height:20px}
+  .ic22{width:22px;height:22px}
+
+  .pbody{flex:1;min-height:0;position:relative;overflow:hidden}
+  .winner{padding:2px 16px 8px}
+
+  /* =========================================================
+     01 线上邀约（微信原生聊天视觉）
+     ========================================================= */
+  .chatbody{flex:1;min-height:0;padding:12px 12px 8px;display:flex;flex-direction:column;gap:14px;overflow:hidden}
+  .chat-time{align-self:center;font-size:12px;color:#B2B2B2;margin:0 0 -4px;letter-spacing:.02em}
+  .msg{display:flex;gap:8px;align-items:flex-start}
+  .msg.me{flex-direction:row-reverse}
+  .av{width:40px;height:40px;border-radius:6px;flex:none;overflow:hidden;background:#DCE6F2;display:flex;align-items:center;justify-content:center}
+  .av svg{display:block;width:40px;height:40px}
+  .av.me{background:linear-gradient(160deg,#8FB3DC,#6C8FBF);color:#fff;font-size:13px;font-weight:600}
+  .bub{position:relative;max-width:236px;background:#fff;color:#191919;font-size:16px;line-height:1.5;padding:8px 12px;border-radius:5px;word-break:break-word}
+  .bub::before{content:"";position:absolute;top:12px;left:-4px;width:8px;height:8px;background:inherit;transform:rotate(45deg);border-radius:1px}
+  .msg.me .bub{background:#95EC69}
+  .msg.me .bub::before{left:auto;right:-4px}
+  .msg .col{display:flex;flex-direction:column;gap:8px;max-width:262px}
+
+  .ofa{width:256px;background:#fff;border-radius:9px;padding:12px 13px 11px;box-shadow:0 1px 1px rgba(20,26,38,.04)}
+  .ofa-hd{display:flex;align-items:center;gap:6px}
+  .ofa-hd b{font-size:15px;font-weight:600;color:#191919}
+  .ofa-scene{font-size:11px;font-weight:500;color:#07A653;background:#E7F8EE;border-radius:4px;padding:1.5px 5px;white-space:nowrap}
+  .ofa-txt{margin-top:6px;font-size:14px;line-height:1.6;color:#2B313B}
+  .ofa-note{margin-top:7px;font-size:11.5px;color:#9AA0A8;line-height:1.5}
+  .ofa-btns{display:flex;gap:8px;margin-top:11px;padding-top:11px;border-top:1px solid #EEF0F2}
+  .ofa-btns button{flex:1;height:32px;border-radius:6px;font-size:14px;font-weight:500}
+  .ofa-no{background:#F2F3F5;color:#191919}
+  .ofa-yes{background:#07C160;color:#fff;font-weight:600}
+
+  .cbar{flex:none;background:#F7F7F7;border-top:1px solid #DADADA;padding:8px 10px 12px;display:flex;align-items:center;gap:9px}
+  .cbar .cico{width:28px;height:34px;display:flex;align-items:center;justify-content:center;color:#1F2329;flex:none}
+  .cbar .cinput{flex:1;height:36px;background:#fff;border-radius:6px;padding:0 11px;display:flex;align-items:center;font-size:15px;color:#B2B2B2}
+
+  /* =========================================================
+     wizard shared
+     ========================================================= */
+  .steps{display:flex;gap:5px;padding:6px 16px 2px}
+  .steps i{flex:1;height:3px;border-radius:2px;background:#D7DBE0}
+  .steps i.on{background:#07C160}
+  .sec-t{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#7F7F7F;margin:11px 2px 4px;font-weight:500}
+  .sec-sub{margin:0 2px 10px;font-size:12px;line-height:1.55;color:#969CA6}
+  .wfoot{flex:none;display:flex;gap:10px;padding:10px 16px 18px;background:#EDEDED}
+  .btn-main{flex:1;height:46px;border-radius:9px;background:#07C160;color:#fff;font-size:16px;font-weight:600;letter-spacing:.01em}
+  .btn-main.full{width:100%;flex:none}
+  .btn-ghost{width:106px;height:46px;border-radius:9px;background:#fff;color:#191919;font-size:15px;font-weight:500}
+  .btn-soft{height:34px;padding:0 18px;border-radius:8px;background:#E7F8EE;color:#07A653;font-size:13.5px;font-weight:600}
+
+  /* outfit cards */
+  .ogrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ocard{position:relative;background:#fff;border-radius:12px;padding:8px 8px 9px;border:1.5px solid transparent}
+  .ocard.sel{border-color:#07C160}
+  .oprev{height:128px;border-radius:9px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative}
+  .oprev svg{display:block;height:124px;width:auto}
+  .bg-cf{background:linear-gradient(170deg,#EDF3FA,#DDE8F4)}
+  .bg-sy{background:linear-gradient(170deg,#F3EFFA,#E5DFF3)}
+  .bg-cx{background:linear-gradient(170deg,#FBF2E6,#F4E3CD)}
+  .bg-qd{background:linear-gradient(170deg,#F3ECE5,#E6D9CB)}
+  .oname{display:flex;align-items:center;gap:5px;margin-top:7px;font-size:15px;font-weight:600;color:#191919}
+  .badge{font-size:10px;font-weight:600;color:#07A653;background:#E7F8EE;border-radius:4px;padding:1px 4px;line-height:1.5}
+  .odesc{margin-top:2px;font-size:11.5px;color:#8D949E}
+  .chg{margin-top:7px;width:100%;height:30px;border-radius:7px;background:#F2F3F5;font-size:12.5px;color:#191919;font-weight:500}
+
+  /* sprite color vars */
+  .sp{
+    --hair:#2f3648; --hair2:#47536b; --skin:#f7ddcb; --skin2:#eccfbc;
+    --coat:#f4f7fc; --coat2:#dce5f1; --inner:#ffffff; --skirt:#8d9dbb;
+    --shoe:#3c4558; --pin:#e5a23c;
+  }
+  .sp-sy{--hair:#3a3348;--hair2:#554a68;--coat:#c9d3f1;--coat2:#b4c1e8;--inner:#eef1fb;--skirt:#d2c2e6;--shoe:#b3a3c6;--pin:#b48bd6}
+  .sp-cx{--hair:#3b302a;--hair2:#57463c;--coat:#fff2df;--coat2:#f0d9bc;--inner:#fffaf2;--skirt:#d9a77c;--shoe:#e6d3ba;--pin:#e6a23c}
+  .sp-qd{--hair:#2b292e;--hair2:#46424b;--coat:#d8b394;--coat2:#ba9474;--inner:#f6efe5;--skirt:#5f4638;--shoe:#4a362c;--pin:#c97a4a}
+
+  /* background cards */
+  .bgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bcard{position:relative;background:#fff;border-radius:10px;padding:5px 5px 0;border:1.5px solid transparent}
+  .bcard.sel{border-color:#07C160}
+  .bthumb{height:82px;border-radius:7px;overflow:hidden;position:relative;background:#E9EDF2}
+  .bthumb .bsvg{display:block;width:100%;height:100%}
+  .bname{height:28px;display:flex;align-items:center;justify-content:center;font-size:11.5px;color:#2B313B;white-space:nowrap}
+  .bcheck{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+  .bcheck svg{width:11px;height:11px;display:block}
+  .badd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:#F7F8FA;border:1px dashed #C7CDD6;color:#8D949E;font-size:11px}
+
+  .upload{width:100%;height:44px;margin-top:11px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#191919;font-weight:500}
+  .upload svg{color:#576B95}
+  .upload.sm{height:42px;font-size:13.5px}
+  .ta{background:#fff;border-radius:10px;padding:10px 12px;min-height:74px;font-size:13.5px;line-height:1.55;color:#A2A8B2}
+  .ta.sm{min-height:54px;font-size:12.5px;padding:9px 11px;background:#F7F8FA}
+  .gen-row{display:flex;justify-content:flex-end;margin-top:8px}
+
+  /* confirm preview */
+  .pv{position:relative;height:354px;border-radius:14px;overflow:hidden;background:#D9C4A8;box-shadow:0 8px 20px -10px rgba(24,30,42,.32)}
+  .pv .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .pv .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,14,22,.24) 0%,rgba(10,14,22,0) 22%,rgba(10,14,22,0) 56%,rgba(8,12,20,.55) 100%)}
+  .pv .pv-sp{position:absolute;left:50%;bottom:42px;transform:translateX(-50%);height:230px;filter:drop-shadow(0 10px 16px rgba(10,14,24,.32))}
+  .pv .pv-sp svg{display:block;height:100%;width:auto}
+  .pv .pv-bub{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(255,255,255,.94);color:#2A2F3A;font-size:11.5px;padding:5px 12px;border-radius:12px;white-space:nowrap;box-shadow:0 3px 10px rgba(10,16,28,.16)}
+  .summ{margin-top:12px;background:#fff;border-radius:12px;padding:0 14px}
+  .summ .row{height:46px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #F0F1F3;font-size:14px}
+  .summ .row:last-child{border-bottom:0}
+  .summ .k{color:#7F7F7F}
+  .summ .v{display:flex;align-items:center;gap:6px;color:#191919;font-weight:500}
+  .summ .dot{width:9px;height:9px;border-radius:3px;background:#9FB0C9}
+  .summ .dot.night{background:#2C3E63}
+
+  /* =========================================================
+     offline stage
+     ========================================================= */
+  .scr.stage{background:#10141E;display:block}
+  .scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .shade{position:absolute;inset:0;background:
+      linear-gradient(180deg,rgba(8,12,22,.55) 0%,rgba(8,12,22,0) 20%,rgba(8,12,22,0) 52%,rgba(7,11,19,.52) 78%,rgba(6,10,18,.80) 100%)}
+  .scr.stage .sbar{position:absolute;left:0;right:0;top:0}
+  .gear{position:absolute;top:50px;right:12px;width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.34);color:#fff;display:flex;align-items:center;justify-content:center;z-index:9}
+  .stage-sp{position:absolute;left:50%;bottom:164px;transform:translateX(-50%);height:320px;z-index:3;filter:drop-shadow(0 12px 20px rgba(8,12,22,.4))}
+  .stage-sp svg{display:block;height:100%;width:auto}
+  .sbub{position:absolute;left:50%;bottom:112px;transform:translateX(-50%);z-index:4;background:rgba(255,255,255,.93);color:#2A2F3A;font-size:13px;padding:7px 15px;border-radius:15px;white-space:nowrap;box-shadow:0 5px 16px rgba(8,14,26,.2)}
+  .sbub::after{content:"";position:absolute;left:50%;top:-4px;width:9px;height:9px;background:rgba(255,255,255,.93);transform:translateX(-50%) rotate(45deg);border-radius:1.5px}
+  .sui{position:absolute;left:0;right:0;bottom:0;padding:0 12px 14px;z-index:6}
+  .pills{display:flex;gap:6px;margin-bottom:8px}
+  .pills button{flex:1;height:34px;border-radius:8px;background:rgba(255,255,255,.90);color:#1E232C;font-size:12.5px;font-weight:500;white-space:nowrap}
+  .pills button.exit{background:rgba(16,21,31,.52);color:#fff;border:1px solid rgba(255,255,255,.34);font-weight:500}
+  .sinp{display:flex;gap:8px;align-items:center}
+  .sinp .inp{flex:1;height:42px;border-radius:8px;background:rgba(255,255,255,.95);padding:0 12px;display:flex;align-items:center;font-size:14px;color:#9AA0A8}
+  .sinp .send{width:56px;height:42px;border-radius:8px;background:#07C160;color:#fff;font-size:14px;font-weight:600}
+
+  /* =========================================================
+     sheets
+     ========================================================= */
+  .overlay{position:absolute;inset:0;background:rgba(9,13,21,.50);z-index:20}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:21;background:#fff;border-radius:18px 18px 0 0;padding:0 16px 18px}
+  .sh-hd{height:52px;display:flex;align-items:center;justify-content:center;position:relative;font-size:16px;font-weight:600;color:#191919}
+  .sh-hd .x{position:absolute;right:-4px;top:8px;width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:#8D949E}
+
+  .sgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .sitem{display:flex;align-items:center;gap:8px;padding:8px;border-radius:10px;background:#F6F7F9;border:1.5px solid transparent;position:relative}
+  .sitem.sel{background:#F2FBF6;border-color:#07C160}
+  .sthumb{width:52px;height:72px;border-radius:7px;flex:none;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+  .sthumb svg{display:block;height:68px;width:auto}
+  .sinfo{display:flex;flex-direction:column;gap:2px;min-width:0}
+  .sinfo b{font-size:14px;font-weight:600;color:#191919}
+  .sinfo span{font-size:11px;color:#8D949E;line-height:1.4}
+  .scheck{position:absolute;right:7px;top:7px;width:17px;height:17px;border-radius:50%;background:#07C160;color:#fff;display:flex;align-items:center;justify-content:center}
+  .scheck svg{width:10px;height:10px;display:block}
+  .sheet .btn-main.full{margin-top:14px}
+
+  .ai-line{display:flex;gap:8px;margin-top:10px}
+  .ai-inp{flex:1;height:40px;border-radius:8px;background:#F6F7F9;display:flex;align-items:center;padding:0 11px;font-size:12.5px;color:#9AA0A8;white-space:nowrap;overflow:hidden}
+  .btn-soft.sq{height:40px;width:64px;padding:0;font-size:13.5px;flex:none}
+
+  /* reference picker */
+  .opt{display:flex;align-items:center;gap:10px;padding:11px 0}
+  .opt + .opt{border-top:1px solid #F1F2F4}
+  .opt.col{display:block}
+  .orow{display:flex;align-items:center;gap:10px}
+  .radio{width:20px;height:20px;border-radius:50%;border:1.5px solid #C8CED7;flex:none;position:relative;display:inline-block}
+  .radio.on{border-color:#07C160;background:#07C160}
+  .radio.on::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+  .olbl{font-size:15px;color:#191919;font-weight:500;flex:1}
+  .othumb{width:48px;height:48px;border-radius:8px;overflow:hidden;background:linear-gradient(160deg,#DCE9F5,#C7D9EA);flex:none;display:flex;align-items:center;justify-content:center}
+  .othumb svg{display:block;width:48px;height:48px}
+  .mini-btn{height:30px;padding:0 13px;border-radius:7px;background:#F2F3F5;font-size:13px;color:#191919;font-weight:500;flex:none}
+  .presets{display:flex;gap:8px;margin-top:10px}
+  .preset{width:70px;border-radius:9px;padding:5px 5px 4px;background:#F6F7F9;border:1.5px solid transparent;text-align:center}
+  .preset.sel{border-color:#07C160;background:#F2FBF6}
+  .pthumb{height:64px;border-radius:6px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+  .pthumb svg{display:block;height:60px;width:auto}
+  .preset span{display:block;margin-top:4px;font-size:11.5px;color:#2B313B}
+  .opt.col .ta{margin-top:9px}
+  .opt.col .gen-row{margin-top:8px}
+  .sheet .opt:first-of-type{padding-top:4px}
+
+  /* =========================================================
+     settings wizard (same wizard, step tabs)
+     ========================================================= */
+  .wtabs{display:flex;gap:4px;margin:6px 16px 2px;background:#fff;border-radius:11px;padding:4px}
+  .wtab{flex:1;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;gap:4px;font-size:13px;color:#7F7F7F;font-weight:500}
+  .wtab b{font-weight:600;font-size:11px;width:16px;height:16px;border-radius:50%;background:#E9ECEF;color:#7F7F7F;display:inline-flex;align-items:center;justify-content:center}
+  .wtab.on{background:#E7F8EE;color:#07A653;font-weight:600}
+  .wtab.on b{background:#07C160;color:#fff}
+
+  /* footer notes */
+  .rules{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:52px}
+  .rule{background:#fff;border:1px solid #E3E7EE;border-radius:14px;padding:16px 18px}
+  .rule b{display:block;font-size:13.5px;font-weight:600;margin-bottom:5px}
+  .rule span{display:block;font-size:12.5px;line-height:1.7;color:#6B7380}
+  .page-foot{margin-top:26px;text-align:center;font-size:11.5px;color:#98A0AC;letter-spacing:.04em}
+
+  @media (max-width:1320px){
+    .gallery{grid-template-columns:repeat(2,391px)}
+    .rules{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:880px){
+    .gallery{grid-template-columns:391px}
+    .rules{grid-template-columns:1fr}
+    .flow-card{overflow-x:auto}
+    .flow-svg{min-width:980px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ shared defs: icons, sprite, scenes ============ -->
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <!-- icons -->
+    <symbol id="ic-back" viewBox="0 0 24 24"><path d="M14.5 4.8L7.2 12l7.3 7.2" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="19" cy="12" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="ic-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.1" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.2 14.6a1.6 1.6 0 00.3 1.76l.06.06a1.94 1.94 0 11-2.74 2.74l-.06-.06a1.6 1.6 0 00-1.76-.32 1.6 1.6 0 00-.97 1.47v.17a1.94 1.94 0 11-3.88 0v-.09a1.6 1.6 0 00-1.04-1.46 1.6 1.6 0 00-1.76.32l-.06.06a1.94 1.94 0 11-2.74-2.74l.06-.06a1.6 1.6 0 00.32-1.76 1.6 1.6 0 00-1.46-.97h-.17a1.94 1.94 0 110-3.88h.09a1.6 1.6 0 001.46-1.04 1.6 1.6 0 00-.32-1.76l-.06-.06a1.94 1.94 0 112.74-2.74l.06.06a1.6 1.6 0 001.76.32h.08a1.6 1.6 0 00.97-1.46v-.17a1.94 1.94 0 113.88 0v.09a1.6 1.6 0 00.97 1.46 1.6 1.6 0 001.76-.32l.06-.06a1.94 1.94 0 112.74 2.74l-.06.06a1.6 1.6 0 00-.32 1.76v.08a1.6 1.6 0 001.46.98h.17a1.94 1.94 0 110 3.88h-.09a1.6 1.6 0 00-1.47.97z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-check" viewBox="0 0 24 24"><path d="M5 12.5l4.4 4.4L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 15.5V4.5m0 0L7.6 8.9M12 4.5l4.4 4.4M5 19.5h14" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="ic-voice" viewBox="0 0 24 24"><rect x="9" y="3.5" width="6" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5.8 11.2a6.2 6.2 0 0012.4 0M12 17.4v3.1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="ic-emoji" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="8.9" cy="10.2" r="1.15" fill="currentColor"/><circle cx="15.1" cy="10.2" r="1.15" fill="currentColor"/><path d="M8.2 14.3c1 1.6 2.3 2.4 3.8 2.4s2.8-.8 3.8-2.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="ic-signal" viewBox="0 0 18 12"><rect x="0" y="8.2" width="3" height="3.8" rx="1" fill="currentColor"/><rect x="4.8" y="5.6" width="3" height="6.4" rx="1" fill="currentColor"/><rect x="9.6" y="3" width="3" height="9" rx="1" fill="currentColor"/><rect x="14.4" y="0.4" width="3" height="11.6" rx="1" fill="currentColor"/></symbol>
+    <symbol id="ic-wifi" viewBox="0 0 16 12"><path d="M1.4 4.6C3.2 2.9 5.5 2 8 2s4.8.9 6.6 2.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 7.1c1.1-1 2.4-1.5 4-1.5s2.9.5 4 1.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="8" cy="10" r="1.25" fill="currentColor"/></symbol>
+    <symbol id="ic-bat" viewBox="0 0 24 12"><rect x="1" y="1.4" width="19" height="9.2" rx="2.6" fill="none" stroke="currentColor" stroke-width="1.4" opacity=".45"/><rect x="2.9" y="3.3" width="14.2" height="5.4" rx="1.3" fill="currentColor"/><rect x="21.4" y="4.3" width="1.9" height="3.4" rx=".9" fill="currentColor" opacity=".45"/></symbol>
+
+    <!-- character sprite -->
+    <symbol id="sp" viewBox="0 0 168 300">
+      <ellipse cx="84" cy="291" rx="46" ry="6.5" fill="rgba(20,26,40,.22)"/>
+      <path d="M62 50c-7 34-8 84-4 124 4 4 10 6 16 7h20c6-1 12-3 16-7 4-40 3-90-4-124-8-16-36-16-44 0z" fill="var(--hair2,#47536b)"/>
+      <rect x="69" y="212" width="12" height="68" rx="6" fill="var(--skin,#f7ddcb)"/>
+      <rect x="87" y="212" width="12" height="68" rx="6" fill="var(--skin,#f7ddcb)"/>
+      <path d="M69.5 274h11v5h-11zM87.5 274h11v5h-11z" fill="var(--skin2,#eccfbc)" opacity=".55"/>
+      <rect x="64" y="276" width="19" height="11" rx="5.5" fill="var(--shoe,#3c4558)"/>
+      <rect x="85" y="276" width="19" height="11" rx="5.5" fill="var(--shoe,#3c4558)"/>
+      <rect x="65" y="283" width="17" height="2.4" rx="1.2" fill="rgba(255,255,255,.3)"/>
+      <rect x="86" y="283" width="17" height="2.4" rx="1.2" fill="rgba(255,255,255,.3)"/>
+      <path d="M60 174h48l13 50c-23 8-51 8-74 0z" fill="var(--skirt,#8d9dbb)"/>
+      <path d="M84 180v44M72 180l-5 46M96 180l5 46" stroke="rgba(0,0,0,.09)" stroke-width="1.4" fill="none"/>
+      <path d="M76 68h16v16c0 5-16 5-16 0z" fill="var(--skin2,#eccfbc)"/>
+      <path d="M58 108c0-15 11-25 26-25s26 10 26 25l6 69c-9 6-20 9-32 9s-23-3-32-9z" fill="var(--coat,#f4f7fc)"/>
+      <path d="M73 86l11 21 11-21 4 4-11 26c-1.6.9-6.4.9-8 0L69 90z" fill="var(--inner,#ffffff)"/>
+      <path d="M71 85l13 19-7 6-9-14z" fill="var(--coat2,#dce5f1)"/>
+      <path d="M97 85L84 104l7 6 9-14z" fill="var(--coat2,#dce5f1)"/>
+      <circle cx="84" cy="128" r="1.7" fill="var(--coat2,#dce5f1)"/>
+      <circle cx="84" cy="146" r="1.7" fill="var(--coat2,#dce5f1)"/>
+      <path d="M59 108c-9 4-14 13-16 26l-4 34c5 4 12 4 16-1l8-42z" fill="var(--coat,#f4f7fc)"/>
+      <path d="M109 108c9 4 14 13 16 26l4 34c-5 4-12 4-16-1l-8-42z" fill="var(--coat,#f4f7fc)"/>
+      <path d="M40 166l17 2-1 6-17-2z" fill="var(--coat2,#dce5f1)" opacity=".85"/>
+      <path d="M128 166l-17 2 1 6 17-2z" fill="var(--coat2,#dce5f1)" opacity=".85"/>
+      <circle cx="46" cy="174" r="7" fill="var(--skin,#f7ddcb)"/>
+      <circle cx="122" cy="174" r="7" fill="var(--skin,#f7ddcb)"/>
+      <circle cx="60.5" cy="54" r="5" fill="var(--skin,#f7ddcb)"/>
+      <circle cx="107.5" cy="54" r="5" fill="var(--skin,#f7ddcb)"/>
+      <ellipse cx="84" cy="52" rx="23" ry="26" fill="var(--skin,#f7ddcb)"/>
+      <path d="M60 50c0-18 10-30 24-30s24 12 24 30c-2 7-6 11-10 13 0-7-2-12-5-16-4 6-11 9-19 8 1 4 0 8-3 12-5-3-9-9-11-17z" fill="var(--hair,#2f3648)"/>
+      <path d="M64 33c5-9 12-14 22-15" stroke="var(--hair2,#47536b)" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+      <path d="M59 46c-4 16-4 38 0 56 4 4 8 6 10 6 0-14 0-28 2-40-4-4-8-12-12-22z" fill="var(--hair,#2f3648)"/>
+      <path d="M109 46c4 16 4 38 0 56-4 4-8 6-10 6 0-14 0-28-2-40 4-4 8-12 12-22z" fill="var(--hair,#2f3648)"/>
+      <path d="M106 38c3 2 5 5 6 8" stroke="var(--hair2,#47536b)" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>
+      <path d="M71 45.6c2.6-1.5 5.6-1.5 8.2-.4M88.8 45.2c2.6-1.1 5.6-1.1 8.2.4" stroke="#6b5a5e" stroke-width="1.3" fill="none" stroke-linecap="round" opacity=".5"/>
+      <path d="M70.8 54c2.4 3 5.6 3 8 0M89.2 54c2.4 3 5.6 3 8 0" stroke="#3a3140" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <ellipse cx="67.5" cy="62" rx="5" ry="3" fill="#f2a29d" opacity=".45"/>
+      <ellipse cx="100.5" cy="62" rx="5" ry="3" fill="#f2a29d" opacity=".45"/>
+      <path d="M81 65c2 1.6 4 1.6 6 0" stroke="#c98a82" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+      <circle cx="101" cy="38" r="2.6" fill="var(--pin,#e5a23c)"/>
+    </symbol>
+
+    <!-- scene: afternoon bookstore -->
+    <symbol id="bg-book" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bkWall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2e1c9"/><stop offset="1" stop-color="#e4cba9"/></linearGradient>
+        <linearGradient id="bkSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9dcef"/><stop offset="1" stop-color="#e9f4f9"/></linearGradient>
+        <linearGradient id="bkFloor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cba985"/><stop offset="1" stop-color="#ac855f"/></linearGradient>
+      </defs>
+      <rect width="375" height="772" fill="url(#bkWall)"/>
+      <!-- window -->
+      <rect x="34" y="92" width="186" height="290" rx="6" fill="#fdf7ec"/>
+      <rect x="42" y="100" width="170" height="274" rx="3" fill="url(#bkSky)"/>
+      <circle cx="170" cy="150" r="27" fill="#fff7dc" opacity=".9"/>
+      <ellipse cx="110" cy="170" rx="36" ry="12" fill="#ffffff" opacity=".7"/>
+      <ellipse cx="152" cy="186" rx="24" ry="8" fill="#ffffff" opacity=".55"/>
+      <path d="M42 328h170v46H42z" fill="#b6cbd4" opacity=".55"/>
+      <path d="M64 328l22-42 16 24 16-20 26 38z" fill="#9fbcc7" opacity=".55"/>
+      <rect x="123" y="100" width="7" height="274" fill="#fdf7ec"/>
+      <rect x="42" y="230" width="170" height="7" fill="#fdf7ec"/>
+      <rect x="34" y="92" width="186" height="290" rx="6" fill="none" stroke="#b68759" stroke-width="7"/>
+      <path d="M211 92h26c8 96 8 204 2 302-12-6-22-8-32-8 8-94 8-198 4-294z" fill="#f6ead7" opacity=".92"/>
+      <!-- light beam -->
+      <path d="M50 382h176L322 772H120z" fill="#fff2d6" opacity=".26"/>
+      <!-- bookshelf -->
+      <rect x="262" y="148" width="96" height="346" rx="4" fill="#a7764b"/>
+      <rect x="268" y="156" width="84" height="9" fill="#8d603b"/>
+      <g>
+        <rect x="272" y="170" width="7" height="46" fill="#c86c5c"/><rect x="281" y="174" width="6" height="42" fill="#e3b45c"/><rect x="289" y="168" width="8" height="48" fill="#6f93b3"/><rect x="299" y="172" width="6" height="44" fill="#8aa97c"/><rect x="307" y="170" width="7" height="46" fill="#d8d0c2"/><rect x="316" y="176" width="6" height="40" fill="#c86c5c"/><rect x="324" y="169" width="8" height="47" fill="#5f7d9c"/><rect x="334" y="173" width="6" height="43" fill="#e3b45c"/><rect x="342" y="171" width="7" height="45" fill="#8aa97c"/>
+        <rect x="268" y="220" width="84" height="7" fill="#ba8757"/>
+        <rect x="272" y="232" width="8" height="44" fill="#7d9dbb"/><rect x="282" y="236" width="6" height="40" fill="#d8d0c2"/><rect x="290" y="230" width="7" height="46" fill="#c86c5c"/><rect x="299" y="234" width="6" height="42" fill="#e3b45c"/><rect x="307" y="231" width="8" height="45" fill="#8aa97c"/><rect x="317" y="236" width="6" height="40" fill="#6f93b3"/><rect x="325" y="230" width="7" height="46" fill="#d8b08a"/><rect x="334" y="235" width="6" height="41" fill="#c86c5c"/><rect x="342" y="232" width="7" height="44" fill="#5f7d9c"/>
+        <rect x="268" y="280" width="84" height="7" fill="#ba8757"/>
+        <rect x="272" y="292" width="7" height="44" fill="#e3b45c"/><rect x="281" y="296" width="8" height="40" fill="#6f93b3"/><rect x="291" y="290" width="6" height="46" fill="#d8d0c2"/><rect x="299" y="294" width="7" height="42" fill="#c86c5c"/><rect x="308" y="292" width="6" height="44" fill="#8aa97c"/><rect x="316" y="298" width="8" height="38" fill="#e3b45c"/><rect x="326" y="291" width="6" height="45" fill="#7d9dbb"/><rect x="334" y="295" width="7" height="41" fill="#d8d0c2"/><rect x="343" y="292" width="6" height="44" fill="#c86c5c"/>
+        <rect x="268" y="340" width="84" height="7" fill="#ba8757"/>
+        <rect x="272" y="352" width="8" height="42" fill="#8aa97c"/><rect x="282" y="356" width="6" height="38" fill="#c86c5c"/><rect x="290" y="350" width="7" height="44" fill="#e3b45c"/><rect x="299" y="354" width="6" height="40" fill="#5f7d9c"/><rect x="307" y="351" width="8" height="43" fill="#d8d0c2"/><rect x="317" y="356" width="6" height="38" fill="#7d9dbb"/><rect x="325" y="350" width="7" height="44" fill="#c86c5c"/><rect x="334" y="354" width="6" height="40" fill="#e3b45c"/><rect x="342" y="352" width="7" height="42" fill="#8aa97c"/>
+        <rect x="268" y="398" width="84" height="7" fill="#ba8757"/>
+        <rect x="272" y="410" width="7" height="38" fill="#d8d0c2"/><rect x="281" y="414" width="6" height="34" fill="#c86c5c"/><rect x="289" y="409" width="8" height="39" fill="#6f93b3"/><rect x="299" y="413" width="6" height="35" fill="#e3b45c"/><rect x="307" y="410" width="7" height="38" fill="#8aa97c"/><rect x="316" y="415" width="6" height="33" fill="#d8b08a"/><rect x="324" y="409" width="8" height="39" fill="#5f7d9c"/><rect x="334" y="413" width="6" height="35" fill="#c86c5c"/>
+        <rect x="268" y="452" width="84" height="7" fill="#ba8757"/>
+      </g>
+      <!-- pendant lamp -->
+      <line x1="196" y1="0" x2="196" y2="94" stroke="#7a5b3c" stroke-width="2"/>
+      <path d="M170 122c2-18 12-30 26-30s24 12 26 30z" fill="#dfa05b"/>
+      <ellipse cx="196" cy="123" rx="26" ry="5" fill="#f7c986"/>
+      <circle cx="196" cy="138" r="24" fill="#ffe6a8" opacity=".32"/>
+      <!-- plant -->
+      <path d="M36 468c-8-22-4-44 10-56 2 20 0 40-6 56z" fill="#7d9c79"/>
+      <path d="M40 470c16-16 36-20 52-12-14 12-34 18-52 12z" fill="#8fae89"/>
+      <path d="M44 472c-12-4-24-16-26-32 14 6 24 18 26 32z" fill="#6f8f6e"/>
+      <path d="M28 472h44l-6 60H34z" fill="#d7bd9d"/>
+      <rect x="24" y="468" width="52" height="10" rx="3" fill="#e7d2b8"/>
+      <!-- floor -->
+      <rect x="0" y="560" width="375" height="212" fill="url(#bkFloor)"/>
+      <rect x="0" y="554" width="375" height="9" fill="#a67d57"/>
+      <path d="M0 640h375M0 706h375M94 563l-44 209M214 563l22 209M322 563l52 136" stroke="rgba(86,54,30,.14)" stroke-width="1.5" fill="none"/>
+      <ellipse cx="188" cy="694" rx="152" ry="34" fill="#8f6a48" opacity=".28"/>
+      <!-- floating dust -->
+      <circle cx="140" cy="300" r="2" fill="#fff6e2" opacity=".65"/><circle cx="172" cy="330" r="1.4" fill="#fff6e2" opacity=".55"/><circle cx="108" cy="350" r="1.8" fill="#fff6e2" opacity=".45"/>
+    </symbol>
+
+    <!-- scene: night convenience store -->
+    <symbol id="bg-night" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="ntSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1327"/><stop offset=".62" stop-color="#182846"/><stop offset="1" stop-color="#223654"/></linearGradient>
+        <linearGradient id="ntWin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0c2"/><stop offset="1" stop-color="#ffd07a"/></linearGradient>
+        <linearGradient id="ntRoad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2840"/><stop offset="1" stop-color="#0a1120"/></linearGradient>
+        <linearGradient id="ntRefl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,206,112,.36)"/><stop offset="1" stop-color="rgba(255,206,112,0)"/></linearGradient>
+      </defs>
+      <rect width="375" height="772" fill="url(#ntSky)"/>
+      <g fill="#fff" opacity=".7">
+        <circle cx="34" cy="64" r="1.4"/><circle cx="92" cy="40" r="1.1"/><circle cx="150" cy="78" r="1.5"/><circle cx="238" cy="46" r="1.2"/><circle cx="292" cy="88" r="1.4"/><circle cx="336" cy="42" r="1.1"/><circle cx="60" cy="118" r="1"/><circle cx="318" cy="132" r="1.2"/>
+      </g>
+      <circle cx="62" cy="86" r="19" fill="#f4edd9" opacity=".7"/>
+      <!-- far skyline -->
+      <path d="M0 330V250h36v34h30v-64h40v46h26v82zM280 330v-86h30v-40h42v58h23v68z" fill="#0f1b31" opacity=".85"/>
+      <!-- store glow -->
+      <ellipse cx="190" cy="370" rx="196" ry="156" fill="#ffcf7a" opacity=".15"/>
+      <!-- store body -->
+      <rect x="48" y="190" width="280" height="330" fill="#1b2943"/>
+      <rect x="48" y="186" width="280" height="50" fill="#243859"/>
+      <rect x="48" y="232" width="280" height="8" fill="#ffd68a" opacity=".9"/>
+      <text x="188" y="218" text-anchor="middle" font-size="14" letter-spacing="2.6" font-weight="600" fill="#eaf4ff" opacity=".92" font-family="-apple-system,PingFang SC,Microsoft YaHei,sans-serif">NIGHT MART · 24H</text>
+      <!-- window -->
+      <rect x="64" y="256" width="172" height="160" rx="4" fill="url(#ntWin)"/>
+      <g opacity=".8">
+        <rect x="74" y="278" width="96" height="7" fill="#d9a85b"/><rect x="74" y="316" width="96" height="7" fill="#d9a85b"/><rect x="74" y="354" width="96" height="7" fill="#d9a85b"/>
+        <rect x="76" y="292" width="13" height="23" fill="#e7a45c"/><rect x="92" y="296" width="11" height="19" fill="#c9784f"/><rect x="106" y="290" width="14" height="25" fill="#e8c06e"/><rect x="123" y="294" width="12" height="21" fill="#b56a48"/><rect x="138" y="291" width="13" height="24" fill="#f0d18e"/>
+        <rect x="76" y="330" width="12" height="23" fill="#c9784f"/><rect x="91" y="326" width="14" height="27" fill="#f0d18e"/><rect x="108" y="332" width="11" height="21" fill="#e7a45c"/><rect x="122" y="328" width="13" height="25" fill="#b56a48"/><rect x="138" y="334" width="12" height="19" fill="#e8c06e"/>
+        <rect x="76" y="368" width="15" height="22" fill="#e8c06e"/><rect x="94" y="372" width="11" height="18" fill="#c9784f"/><rect x="108" y="366" width="14" height="24" fill="#e7a45c"/><rect x="125" y="370" width="12" height="20" fill="#f0d18e"/>
+      </g>
+      <rect x="64" y="256" width="172" height="160" rx="4" fill="none" stroke="#2b4062" stroke-width="5"/>
+      <rect x="146" y="256" width="6" height="160" fill="#2b4062"/>
+      <!-- door -->
+      <rect x="248" y="256" width="64" height="196" rx="3" fill="#cde4f0" opacity=".74"/>
+      <rect x="256" y="266" width="48" height="64" fill="#ffe2a2" opacity=".92"/>
+      <rect x="262" y="342" width="14" height="20" rx="2" fill="#d96b5a"/><rect x="280" y="342" width="14" height="20" rx="2" fill="#5b8fb5"/>
+      <rect x="248" y="256" width="64" height="196" rx="3" fill="none" stroke="#2b4062" stroke-width="5"/>
+      <rect x="276" y="360" width="3" height="26" rx="1.5" fill="#2b4062"/>
+      <!-- awning -->
+      <path d="M48 238h280l14 28H34z" fill="#2b4062"/>
+      <path d="M62 238h26l-16 28H44zM114 238h26l-10 28H88zM166 238h26l-4 28H136zM218 238h26l2 28H190zM270 238h26l8 28H244z" fill="#37527a" opacity=".8"/>
+      <!-- road -->
+      <rect x="0" y="500" width="375" height="272" fill="url(#ntRoad)"/>
+      <rect x="48" y="498" width="280" height="16" fill="#243652"/>
+      <rect x="66" y="514" width="232" height="256" fill="url(#ntRefl)"/>
+      <path d="M74 596h112M236 618h70M96 686h58" stroke="rgba(255,215,138,.28)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M30 612h60M268 660h84M20 720h96" stroke="#2c3f5e" stroke-width="2" opacity=".6"/>
+      <!-- street lamp -->
+      <rect x="21" y="150" width="6" height="372" rx="3" fill="#3a4c6a"/>
+      <path d="M24 152c0-18 20-18 20 0" fill="none" stroke="#3a4c6a" stroke-width="6"/>
+      <circle cx="46" cy="158" r="9" fill="#ffe5ab"/>
+      <circle cx="46" cy="158" r="27" fill="#ffd88f" opacity=".26"/>
+      <!-- foreground bottom darkening -->
+      <rect x="0" y="640" width="375" height="132" fill="rgba(4,8,16,.28)"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="page">
+
+  <!-- ================= header ================= -->
+  <header class="phead">
+    <div class="eyebrow">绵绵机 · 线下邂逅</div>
+    <h1>线下舞台 UI 方案</h1>
+    <p class="lede">线上保持零配置照常跑；转线下时按 <code>setupDone</code> 分流：未设置过先进三步向导（可跳过），设置过直接进线下。线下内右上角 ⚙、换衣服、换背景、换参考图修改的都是同一份配置，排版沿用现有页面的布局与控件规范。</p>
+    <div class="chips">
+      <span>默认主题 · 微信原生视觉</span>
+      <span>导航栏 48px / 页面底 #EDEDED</span>
+      <span>线下舞台沉浸式</span>
+      <span>线上零配置</span>
+      <span>向导可跳过</span>
+    </div>
+  </header>
+
+  <!-- ================= flow ================= -->
+  <section class="flow-card">
+    <div class="flow-cap"><b>转线下分流</b><span>setupDone 只有一个作用：决定是否弹向导</span></div>
+    <svg class="flow-svg" viewBox="0 0 1140 272" role="img" aria-label="转线下分流状态图">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M1 1.2L8.6 5 1 8.8 2.8 5z" fill="#98A1AE"/>
+        </marker>
+        <marker id="arrG" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M1 1.2L8.6 5 1 8.8 2.8 5z" fill="#07C160"/>
+        </marker>
+      </defs>
+      <style>
+        .fn{fill:#fff;stroke:#DCE1E9;stroke-width:1.4}
+        .fn-soft{fill:#F1FAF5;stroke:#9BDFB8;stroke-width:1.4}
+        .fn-go{fill:#07C160;stroke:#07C160;stroke-width:1.4}
+        .ft{font-size:14px;font-weight:600;fill:#191919}
+        .fs{font-size:11.5px;fill:#7F7F7F}
+        .ft-w{font-size:14px;font-weight:600;fill:#fff}
+        .fs-w{font-size:11.5px;fill:rgba(255,255,255,.88)}
+        .fl{font-size:11.5px;fill:#6B7380}
+      </style>
+
+      <!-- ① online -->
+      <rect class="fn" x="14" y="112" width="138" height="56" rx="10"/>
+      <text class="ft" x="83" y="135" text-anchor="middle">① 线上聊天</text>
+      <text class="fs" x="83" y="153" text-anchor="middle">零配置 · 照常跑</text>
+      <path d="M152 140h28" fill="none" stroke="#98A1AE" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ② trigger -->
+      <rect class="fn" x="184" y="112" width="186" height="56" rx="10"/>
+      <text class="ft" x="277" y="135" text-anchor="middle">② 转线下触发</text>
+      <text class="fs" x="277" y="153" text-anchor="middle">邀约卡同意 / 线下入口</text>
+      <path d="M370 140h40" fill="none" stroke="#98A1AE" stroke-width="1.5"/>
+
+      <!-- junction -->
+      <circle cx="414" cy="140" r="4" fill="#fff" stroke="#98A1AE" stroke-width="1.5"/>
+      <text class="fl" x="424" y="131">按 setupDone 分流</text>
+
+      <!-- false branch up -->
+      <path d="M414 136V50h60" fill="none" stroke="#07C160" stroke-width="1.6" marker-end="url(#arrG)"/>
+      <text class="fl" x="576" y="15" text-anchor="middle">setupDone = false</text>
+
+      <!-- ③ wizard -->
+      <rect class="fn-soft" x="478" y="22" width="196" height="56" rx="10"/>
+      <text class="ft" x="576" y="45" text-anchor="middle">③ 三步向导</text>
+      <text class="fs" x="576" y="63" text-anchor="middle">立绘 → 背景 → 确认 · 可跳过</text>
+
+      <path d="M674 50h38v90h60" fill="none" stroke="#98A1AE" stroke-width="1.5" marker-end="url(#arr)"/>
+      <text class="fl" x="576" y="98" text-anchor="middle">完成 / 跳过 → setupDone = true</text>
+
+      <!-- true branch down -->
+      <path d="M414 144v78h464v-54" fill="none" stroke="#07C160" stroke-width="1.6" marker-end="url(#arrG)"/>
+      <text class="fl" x="478" y="214">setupDone = true · 直接进线下（沿用已有配置，跳过向导与选择）</text>
+
+      <!-- ④ offline main -->
+      <rect class="fn-go" x="776" y="112" width="196" height="56" rx="10"/>
+      <text class="ft-w" x="874" y="135" text-anchor="middle">④ 线下主界面</text>
+      <text class="fs-w" x="874" y="153" text-anchor="middle">背景 + 立绘 + 状态文字 + 输入</text>
+
+      <path d="M972 140h30" fill="none" stroke="#98A1AE" stroke-width="1.5" marker-end="url(#arr)"/>
+
+      <!-- ⑤ in-offline edit -->
+      <rect class="fn" x="1008" y="112" width="120" height="56" rx="10"/>
+      <text class="ft" x="1068" y="135" text-anchor="middle" style="font-size:13.5px">⑤ 线下内修改</text>
+      <text class="fs" x="1068" y="153" text-anchor="middle" style="font-size:11px">⚙ / 换衣 / 换景</text>
+      <path d="M1068 168v70H934v-68" fill="none" stroke="#B9C1CC" stroke-width="1.4" stroke-dasharray="4 4" marker-end="url(#arr)"/>
+      <text class="fl" x="1068" y="260" text-anchor="middle" style="font-size:11px;fill:#98A1AB">保存即重绘</text>
+    </svg>
+    <div class="flow-notes">
+      <span><em>跳过</em>用默认占位，同样置 setupDone=true，不阻塞进入线下</span>
+      <span><em>⚙ 设置</em>与首次向导是同一套，可跳步修改</span>
+      <span><em>换参考图</em>沿用角色现有参考图配置（与线上生图共用）</span>
+      <span><em>回线上</em>线下配置不影响线上任何表现</span>
+    </div>
+  </section>
+
+  <!-- ================= gallery ================= -->
+  <section class="gallery">
+
+    <!-- ========== 01 online invite ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sbar">
+          <span class="tm">23:40</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <div class="nav">
+          <span class="iconbtn"><svg class="ic22"><use href="#ic-back"/></svg></span>
+          <span class="nt">林晚舟</span>
+          <span class="iconbtn"><svg class="ic20"><use href="#ic-more"/></svg></span>
+        </div>
+        <div class="chatbody">
+          <div class="chat-time">23:40</div>
+          <div class="msg">
+            <div class="av"><svg viewBox="48 16 72 72"><use href="#sp" width="168" height="300"/></svg></div>
+            <div class="bub">雨好像小了一点。</div>
+          </div>
+          <div class="msg me">
+            <div class="av me">我</div>
+            <div class="bub">那我收拾一下出门。</div>
+          </div>
+          <div class="msg">
+            <div class="av"><svg viewBox="48 16 72 72"><use href="#sp" width="168" height="300"/></svg></div>
+            <div class="col">
+              <div class="bub">路上慢点，别踩水坑。</div>
+              <div class="ofa">
+                <div class="ofa-hd"><b>线下邂逅邀请</b><span class="ofa-scene">旧书店门口</span></div>
+                <div class="ofa-txt">雨停之前，要不要来我常去的那家旧书店坐坐？我在二楼靠窗的位置。</div>
+                <div class="ofa-note">同意后将转入线下邂逅场景</div>
+                <div class="ofa-btns"><button class="ofa-no">拒绝</button><button class="ofa-yes">同意</button></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="cbar">
+          <span class="cico"><svg class="ic22"><use href="#ic-voice"/></svg></span>
+          <div class="cinput">发消息…</div>
+          <span class="cico"><svg class="ic22"><use href="#ic-emoji"/></svg></span>
+          <span class="cico"><svg class="ic22"><use href="#ic-plus"/></svg></span>
+        </div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">01</span><h3>线上聊天 · 线下邀请卡</h3>
+        <p>沿用现有线上流程与聊天气泡样式。AI 在剧情合适时发出邀约卡，点「同意」进入转线下分流：<code>setupDone=false</code> → 向导；<code>true</code> → 直接进线下。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 02 wizard step 1 ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sbar">
+          <span class="tm">23:40</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <div class="nav">
+          <span class="iconbtn"><svg class="ic22"><use href="#ic-back"/></svg></span>
+          <span class="nt">线下设置 · 1/3</span>
+          <button class="nav-txt">跳过</button>
+        </div>
+        <div class="pbody">
+          <div class="steps"><i class="on"></i><i></i><i></i></div>
+          <div class="winner">
+            <div class="sec-t">给角色准备几套衣服</div>
+            <p class="sec-sub">每个槽位可单独「更换」立绘；参考图与线上共用。</p>
+            <div class="ogrid">
+              <div class="ocard sel">
+                <div class="oprev bg-cf"><svg class="sp sp-cf" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+                <div class="oname">常服 <span class="badge">默认</span></div>
+                <div class="odesc">白衬衫 · 日常出门</div>
+                <button class="chg">更换</button>
+              </div>
+              <div class="ocard">
+                <div class="oprev bg-sy"><svg class="sp sp-sy" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+                <div class="oname">睡衣</div>
+                <div class="odesc">棉质 · 居家放松</div>
+                <button class="chg">更换</button>
+              </div>
+              <div class="ocard">
+                <div class="oprev bg-cx"><svg class="sp sp-cx" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+                <div class="oname">春夏</div>
+                <div class="odesc">轻薄 · 晴天散步</div>
+                <button class="chg">更换</button>
+              </div>
+              <div class="ocard">
+                <div class="oprev bg-qd"><svg class="sp sp-qd" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+                <div class="oname">秋冬</div>
+                <div class="odesc">厚外套 · 傍晚起风</div>
+                <button class="chg">更换</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="wfoot"><button class="btn-main">下一步</button></div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">02</span><h3>向导 1/3 · 立绘槽位</h3>
+        <p>仅在 <code>setupDone=false</code> 时出现。4 个槽位各自预览与更换；点「更换」进入换参考图选择器。右上角「跳过」用默认占位直接进线下。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 03 wizard step 2 ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sbar">
+          <span class="tm">23:41</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <div class="nav">
+          <span class="iconbtn"><svg class="ic22"><use href="#ic-back"/></svg></span>
+          <span class="nt">线下设置 · 2/3</span>
+          <button class="nav-txt">跳过</button>
+        </div>
+        <div class="pbody">
+          <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="winner">
+            <div class="sec-t">选一个默认背景</div>
+            <p class="sec-sub">进入线下时使用；之后每场邂逅也可单独更换。</p>
+            <div class="bgrid">
+              <div class="bcard sel">
+                <div class="bthumb"><svg class="bsvg" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg></div>
+                <div class="bname">默认 · 书店</div>
+                <span class="bcheck"><svg><use href="#ic-check"/></svg></span>
+              </div>
+              <div class="bcard">
+                <div class="bthumb"><svg class="bsvg" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-night"/></svg></div>
+                <div class="bname">夜晚 · 便利店</div>
+              </div>
+              <div class="bcard">
+                <div class="bthumb badd"><svg class="ic18"><use href="#ic-plus"/></svg><span>自定义</span></div>
+                <div class="bname">上传 / 生成</div>
+              </div>
+            </div>
+            <button class="upload"><svg class="ic18"><use href="#ic-up"/></svg>上传图片</button>
+            <div class="sec-t">让 AI 生成</div>
+            <div class="ta">描述场景，如「凌晨便利店门口，暖黄灯牌」</div>
+            <div class="gen-row"><button class="btn-soft">生成</button></div>
+          </div>
+        </div>
+        <div class="wfoot"><button class="btn-ghost">上一步</button><button class="btn-main">下一步</button></div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">03</span><h3>向导 2/3 · 背景</h3>
+        <p>默认 / 夜晚 / 自定义三选一；可上传图片或让 AI 生成场景。与线下设置里的背景是同一份配置（本场优先于全局的现有规则不变）。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 04 wizard step 3 ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sbar">
+          <span class="tm">23:42</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <div class="nav">
+          <span class="iconbtn"><svg class="ic22"><use href="#ic-back"/></svg></span>
+          <span class="nt">线下设置 · 3/3</span>
+          <span class="ph"></span>
+        </div>
+        <div class="pbody">
+          <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div class="winner">
+            <div class="sec-t">确认一下</div>
+            <div class="pv">
+              <svg class="scene" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg>
+              <div class="shade"></div>
+              <div class="pv-sp"><svg class="sp sp-cf" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+              <div class="pv-bub">有点困了…</div>
+            </div>
+            <div class="summ">
+              <div class="row"><span class="k">服装</span><span class="v"><span class="dot"></span>常服</span></div>
+              <div class="row"><span class="k">背景</span><span class="v"><span class="dot"></span>默认 · 午后的旧书店</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="wfoot"><button class="btn-ghost">上一步</button><button class="btn-main">完成</button></div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">04</span><h3>向导 3/3 · 确认预览</h3>
+        <p>把背景、立绘、角色状态文字合成预览；确认服装与背景后点「完成」→ 置 <code>setupDone=true</code> → 直接渲染线下主界面。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 05 offline main ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr stage">
+        <svg class="scene" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg>
+        <div class="shade"></div>
+        <div class="sbar on-dark">
+          <span class="tm">23:42</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <button class="gear"><svg class="ic20"><use href="#ic-gear"/></svg></button>
+        <div class="stage-sp"><svg class="sp sp-cf" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+        <div class="sbub">有点困了…</div>
+        <div class="sui">
+          <div class="pills"><button>说句话</button><button>换衣服</button><button>换背景</button><button class="exit">回线上</button></div>
+          <div class="sinp"><div class="inp">说点什么…</div><button class="send">发送</button></div>
+        </div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">05</span><h3>线下主界面</h3>
+        <p><code>setupDone=true</code> 后跳过所有选择，沿用已有配置直接进入。沉浸式舞台：背景铺满、立绘居中、状态文字在立绘脚下；右上角 ⚙，底部为快捷操作胶囊与输入栏。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 06 outfit sheet ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr stage">
+        <svg class="scene" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg>
+        <div class="shade"></div>
+        <div class="sbar on-dark">
+          <span class="tm">23:43</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <button class="gear"><svg class="ic20"><use href="#ic-gear"/></svg></button>
+        <div class="stage-sp"><svg class="sp sp-cf" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+        <div class="overlay"></div>
+        <div class="sheet">
+          <div class="sh-hd">换衣服<button class="x"><svg class="ic18"><use href="#ic-x"/></svg></button></div>
+          <div class="sgrid">
+            <div class="sitem sel">
+              <div class="sthumb bg-cf"><svg class="sp sp-cf" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+              <div class="sinfo"><b>常服</b><span>白衬衫 · 日常</span></div>
+              <span class="scheck"><svg><use href="#ic-check"/></svg></span>
+            </div>
+            <div class="sitem">
+              <div class="sthumb bg-sy"><svg class="sp sp-sy" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+              <div class="sinfo"><b>睡衣</b><span>棉质 · 居家</span></div>
+            </div>
+            <div class="sitem">
+              <div class="sthumb bg-cx"><svg class="sp sp-cx" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+              <div class="sinfo"><b>春夏</b><span>轻薄 · 晴天</span></div>
+            </div>
+            <div class="sitem">
+              <div class="sthumb bg-qd"><svg class="sp sp-qd" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+              <div class="sinfo"><b>秋冬</b><span>厚外套 · 起风</span></div>
+            </div>
+          </div>
+          <button class="btn-main full">确定</button>
+        </div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">06</span><h3>换衣服 · 覆盖层</h3>
+        <p>线下主界面点「换衣服」从底部弹出，直接选已设置的立绘槽位；确定后只重绘立绘。右上角 × 或点遮罩关闭，不改变任何配置。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 07 background sheet ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr stage">
+        <svg class="scene" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg>
+        <div class="shade"></div>
+        <div class="sbar on-dark">
+          <span class="tm">23:44</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <button class="gear"><svg class="ic20"><use href="#ic-gear"/></svg></button>
+        <div class="stage-sp"><svg class="sp sp-cf" viewBox="0 0 168 300"><use href="#sp"/></svg></div>
+        <div class="overlay"></div>
+        <div class="sheet">
+          <div class="sh-hd">换背景<button class="x"><svg class="ic18"><use href="#ic-x"/></svg></button></div>
+          <div class="bgrid">
+            <div class="bcard sel">
+              <div class="bthumb"><svg class="bsvg" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg></div>
+              <div class="bname">默认 · 书店</div>
+              <span class="bcheck"><svg><use href="#ic-check"/></svg></span>
+            </div>
+            <div class="bcard">
+              <div class="bthumb"><svg class="bsvg" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-night"/></svg></div>
+              <div class="bname">夜晚 · 便利店</div>
+            </div>
+            <div class="bcard">
+              <div class="bthumb badd"><svg class="ic18"><use href="#ic-plus"/></svg><span>自定义</span></div>
+              <div class="bname">上传 / 生成</div>
+            </div>
+          </div>
+          <button class="upload sm"><svg class="ic18"><use href="#ic-up"/></svg>上传图片</button>
+          <div class="ai-line"><div class="ai-inp">描述场景，让 AI 生成…</div><button class="btn-soft sq">生成</button></div>
+          <button class="btn-main full">确定</button>
+        </div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">07</span><h3>换背景 · 覆盖层</h3>
+        <p>点「换背景」底部弹出；预设、上传、AI 生成对应同一份背景配置的三种来源，确定即写入并重绘舞台。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 08 reference picker ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr stage">
+        <svg class="scene" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg>
+        <div class="shade"></div>
+        <div class="sbar on-dark">
+          <span class="tm">23:45</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <div class="overlay"></div>
+        <div class="sheet">
+          <div class="sh-hd">换参考图<button class="x"><svg class="ic18"><use href="#ic-x"/></svg></button></div>
+          <div class="opt">
+            <span class="radio on"></span><span class="olbl">沿用当前图</span>
+            <div class="othumb"><svg viewBox="48 16 72 72"><use href="#sp" width="168" height="300"/></svg></div>
+          </div>
+          <div class="opt">
+            <span class="radio"></span><span class="olbl">上传图片</span>
+            <button class="mini-btn">上传</button>
+          </div>
+          <div class="opt col">
+            <div class="orow"><span class="radio"></span><span class="olbl">选预设</span></div>
+            <div class="presets">
+              <div class="preset sel"><div class="pthumb bg-cf"><svg class="sp sp-cf" viewBox="0 0 168 300"><use href="#sp"/></svg></div><span>常服</span></div>
+              <div class="preset"><div class="pthumb bg-sy"><svg class="sp sp-sy" viewBox="0 0 168 300"><use href="#sp"/></svg></div><span>睡衣</span></div>
+              <div class="preset"><div class="pthumb bg-cx"><svg class="sp sp-cx" viewBox="0 0 168 300"><use href="#sp"/></svg></div><span>春夏</span></div>
+            </div>
+          </div>
+          <div class="opt col">
+            <div class="orow"><span class="radio"></span><span class="olbl">让 AI 生成</span></div>
+            <div class="ta sm">描述参考图，如「白衬衫、黑长发的女生，浅色背景」</div>
+            <div class="gen-row"><button class="btn-soft">生成</button></div>
+          </div>
+          <button class="btn-main full">确定</button>
+        </div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">08</span><h3>换参考图 · 选择器</h3>
+        <p>从向导立绘卡「更换」进入。沿用当前图 / 上传 / 选预设 / AI 生成四种来源，写入角色现有参考图配置（<code>refImage</code> + 开关 + 权重，与线上生图共用）。</p>
+      </figcaption>
+    </figure>
+
+    <!-- ========== 09 settings wizard ========== -->
+    <figure class="shot">
+      <div class="phone"><div class="scr">
+        <div class="sbar">
+          <span class="tm">23:46</span>
+          <span class="sicons"><svg viewBox="0 0 18 12"><use href="#ic-signal"/></svg><svg viewBox="0 0 16 12"><use href="#ic-wifi"/></svg><svg class="bat" viewBox="0 0 24 12"><use href="#ic-bat"/></svg></span>
+        </div>
+        <div class="nav">
+          <span class="iconbtn"><svg class="ic22"><use href="#ic-back"/></svg></span>
+          <span class="nt">线下设置</span>
+          <span class="ph"></span>
+        </div>
+        <div class="pbody">
+          <div class="wtabs">
+            <span class="wtab"><b>1</b>立绘</span>
+            <span class="wtab on"><b>2</b>背景</span>
+            <span class="wtab"><b>3</b>预览</span>
+          </div>
+          <div class="winner">
+            <div class="sec-t">默认背景</div>
+            <p class="sec-sub">和首次向导是同一套；点顶部任意步骤可直接跳过去改。</p>
+            <div class="bgrid">
+              <div class="bcard sel">
+                <div class="bthumb"><svg class="bsvg" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-book"/></svg></div>
+                <div class="bname">默认 · 书店</div>
+                <span class="bcheck"><svg><use href="#ic-check"/></svg></span>
+              </div>
+              <div class="bcard">
+                <div class="bthumb"><svg class="bsvg" viewBox="0 0 375 772" preserveAspectRatio="xMidYMid slice"><use href="#bg-night"/></svg></div>
+                <div class="bname">夜晚 · 便利店</div>
+              </div>
+              <div class="bcard">
+                <div class="bthumb badd"><svg class="ic18"><use href="#ic-plus"/></svg><span>自定义</span></div>
+                <div class="bname">上传 / 生成</div>
+              </div>
+            </div>
+            <button class="upload"><svg class="ic18"><use href="#ic-up"/></svg>上传图片</button>
+            <div class="sec-t">让 AI 生成</div>
+            <div class="ta">描述场景，如「傍晚的海边栈道，风有点大」</div>
+            <div class="gen-row"><button class="btn-soft">生成</button></div>
+          </div>
+        </div>
+        <div class="wfoot"><button class="btn-main">保存并返回</button></div>
+      </div></div>
+      <figcaption class="cap">
+        <span class="no">09</span><h3>⚙ 设置入口 · 同一套向导</h3>
+        <p>线下内点右上角 ⚙ 打开。就是首次那三步向导，多了一排可点击的步骤标签用于跳步；保存即写同一份配置并重绘画布，回到舞台。</p>
+      </figcaption>
+    </figure>
+
+  </section>
+
+  <!-- ================= rules ================= -->
+  <section class="rules">
+    <div class="rule"><b>线上零配置</b><span>进入 App 不弹任何线下向导，线上聊天不读取线下立绘 / 服装 / 舞台配置。</span></div>
+    <div class="rule"><b>单一配置，两处入口</b><span>首次向导、线下 ⚙、换衣服、换背景、换参考图写的都是同一份配置；线下主界面只负责渲染。</span></div>
+    <div class="rule"><b>已设置就直接进</b><span><code>setupDone=true</code> 时不再出现任何选择步骤，沿用已有配置直接进入线下；跳过同样置为 true（默认占位）。</span></div>
+  </section>
+
+  <div class="page-foot">线下邂逅 · UI 方案 · 375 × 772 视图 · 默认主题</div>
+</div>
+
+</body>
+</html>

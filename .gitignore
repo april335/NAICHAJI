@@ -1,0 +1,23 @@
+# 浏览器调试临时 profile（体积约 3GB）
+.tmp-*/
+design/_edge_profile/
+design/_livesrc/
+.screenshots/
+
+# WorkBuddy 内部数据与备份
+.workbuddy/
+
+# 截图与临时产物
+shots/
+design/*.png
+*.log
+.tmp-peekC-test.js
+.tmpapk/
+.trae-html-share-packages/
+.wbapp_*.genie
+app/.wbapp_*.genie
+
+# 打包与安装包产物
+*.apk
+*.apk.idsig
+*.zip

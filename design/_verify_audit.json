@@ -1,0 +1,317 @@
+{
+  "at": 1798270366812,
+  "results": [
+    {
+      "name": "boot ok (fresh context)",
+      "pass": true,
+      "extra": "desktop"
+    },
+    {
+      "name": "A1 chats 空态含图标+主按钮",
+      "pass": true,
+      "extra": "👤 | 还没有对话 | 先创建一个 Char 角色，就能开始聊天了 | 新增 Char 角色"
+    },
+    {
+      "name": "A2 chats 空态主按钮 → roleEdit",
+      "pass": true,
+      "extra": "roleEdit"
+    },
+    {
+      "name": "A3 groupList 空态主按钮",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "A4 album 空态主按钮",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "A5 album 空态主按钮 → moments",
+      "pass": true,
+      "extra": "moments"
+    },
+    {
+      "name": "A6 relationPickRole 空态主按钮",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "A7 relationPickRole 主按钮 → roleEdit",
+      "pass": true,
+      "extra": "roleEdit"
+    },
+    {
+      "name": "A8 memory 空态主按钮",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "A9 peek 空态主按钮",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "A10 worldtree 空态含图标",
+      "pass": true,
+      "extra": "📚 | 还没有世界书 | 点右上角「＋ 新增」新建，或「导入世界书库」批量导入"
+    },
+    {
+      "name": "A11 forum 空态主按钮",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "A12 空态阶段 0 控制台报错",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "B0 创建 2 个角色",
+      "pass": true,
+      "extra": "{\"r1\":\"da54cb69-41ad-4e23-9cb9-bb3ef8481c89\",\"r2\":\"26d4c1e0-c002-4b69-ab85-35cc8a80e33e\"}"
+    },
+    {
+      "name": "B1 collectSources 多来源",
+      "pass": true,
+      "extra": "[\"角色设定\"]"
+    },
+    {
+      "name": "B2 规则识别出 2+ 人物关系并带来源",
+      "pass": true,
+      "extra": "[{\"name\":\"老陈\",\"label\":\"师徒\",\"source\":\"角色设定\",\"match\":false},{\"name\":\"苏禾\",\"label\":\"好友\",\"source\":\"角色设定\",\"match\":true},{\"name\":\"许明微\",\"label\":\"敌对\",\"source\":\"角色设定\",\"match\":false}]"
+    },
+    {
+      "name": "B2b 识别结果标记来源与匹配",
+      "pass": true,
+      "extra": "[{\"name\":\"老陈\",\"label\":\"师徒\",\"source\":\"角色设定\",\"match\":false},{\"name\":\"苏禾\",\"label\":\"好友\",\"source\":\"角色设定\",\"match\":true},{\"name\":\"许明微\",\"label\":\"敌对\",\"source\":\"角色设定\",\"match\":false}]"
+    },
+    {
+      "name": "B3 识别结果写入缓存",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "B4 AI 抽取被调用并合并（来源标记 AI·）",
+      "pass": true,
+      "extra": "[{\"name\":\"老陈\",\"source\":\"角色设定\"},{\"name\":\"苏禾\",\"source\":\"角色设定\"},{\"name\":\"许明微\",\"source\":\"角色设定/AI·角色设定\"},{\"name\":\"AI怪人\",\"source\":\"AI·AI补\"}]"
+    },
+    {
+      "name": "B4b 规则候选仍然保留（合并而非替换）",
+      "pass": true,
+      "extra": "[{\"name\":\"老陈\",\"source\":\"角色设定\"},{\"name\":\"苏禾\",\"source\":\"角色设定\"},{\"name\":\"许明微\",\"source\":\"角色设定/AI·角色设定\"},{\"name\":\"AI怪人\",\"source\":\"AI·AI补\"}]"
+    },
+    {
+      "name": "B5 识别确认页展示来源与身份",
+      "pass": true,
+      "extra": "识别关系 · 确认 | 来自「沈青」的角色设定 等来源 · 勾选要导入的条目 | 未配置聊天 API，当前仅本地规则识别 · 去配置 API 可启用 AI 抽取提升识别率 | ✓ | 老陈 | 旧书店打工，与店长老陈是师徒，和苏禾是好友；与许明微关系 | ✎ | × | 导入为 | 新建人物 | 匹配：苏禾（联系人） | 匹配：沈青（联系人） | 关系 | 好友 | 家人 | 同事 | 师徒 | 恋人 | 邻居 | 敌对 | 其他 | 来源：角色设定 · 身份：店长 | 对应人物：沈青（联系人） | ✓ | 苏禾 | 店长老陈是师徒，"
+    },
+    {
+      "name": "B5b 识别确认页有「手动添加一条」",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "B6 识别阶段 0 报错",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "C1 媒体存为 media: 引用且同图去重",
+      "pass": true,
+      "extra": "{\"t1\":\"media:m1dqilkr1itm4i21tj\",\"same\":true,\"isTok\":true,\"rows\":1,\"dataPrefix\":\"data:image/jpeg;base64,\",\"size\":2359,\"resolved\":\"data:image/jpeg;base64,\",\"hydrated\":true}"
+    },
+    {
+      "name": "C2 压缩为 JPEG",
+      "pass": true,
+      "extra": "data:image/jpeg;base64,"
+    },
+    {
+      "name": "C3 img[src=media:] 自动回显 dataURL",
+      "pass": true,
+      "extra": "data:image/jpeg;base64,"
+    },
+    {
+      "name": "C4 gc 回收无引用素材",
+      "pass": true,
+      "extra": "{\"n\":1,\"left\":0}"
+    },
+    {
+      "name": "C5 媒体阶段 0 报错",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "D1 导出默认不含密钥（剥离 + 无明文）",
+      "pass": true,
+      "extra": "{\"stripped\":true,\"noPlain\":true}"
+    },
+    {
+      "name": "D1b 显式勾选密钥时保留密文",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "D2 localState 带白名单键且排除缓存键",
+      "pass": true,
+      "extra": "{\"keysIncluded\":false,\"mediaIncluded\":true,\"lsCount\":7,\"lsHasBg\":true,\"lsHasFont\":true,\"lsHasLove\":true,\"lsHasChatSet\":t count=7"
+    },
+    {
+      "name": "D3 完整包带媒体（业务行存 media: 引用）",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "D4 轻量包剔除媒体与图片",
+      "pass": true,
+      "extra": "{\"liteMedia\":true,\"noRef\":true,\"noData\":true}"
+    },
+    {
+      "name": "D5 导入还原字体/背景/恋恋/会话设置",
+      "pass": true,
+      "extra": "{\"bg\":\"#112233\",\"font\":\"FONT_DATA_XYZ\",\"love\":\"[{\\\"id\\\":\\\"a1\\\",\\\"text\\\":\\\"档案\\\"}]\",\"perfKept\":true,\"firstExists\":false,\"firstVal\":null,\"name\":\"沈青\",\"mediaRows\":1,\"albumRef\":\"media:\",\"hyd\":true,\"chatSet\""
+    },
+    {
+      "name": "D5b 导入还原业务数据与媒体渲染",
+      "pass": true,
+      "extra": "{\"name\":\"沈青\",\"mediaRows\":1,\"hyd\":true}"
+    },
+    {
+      "name": "D6 导入不改写排除键（性能开关与首屏缓存不被备份覆盖）",
+      "pass": true,
+      "extra": "{\"perf\":true,\"first\":null}"
+    },
+    {
+      "name": "D7 备份阶段 0 报错",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "E1 编辑页登记守卫且初始不脏",
+      "pass": true,
+      "extra": "{\"hasGuard\":true,\"dirty\":false}"
+    },
+    {
+      "name": "E1b 修改后守卫判定为脏",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "E2 返回触发未保存确认框",
+      "pass": true,
+      "extra": "有未保存的修改 | 当前编辑内容尚未保存，直接离开将丢失这些修改。 | 取消 | 确认"
+    },
+    {
+      "name": "E3 取消后留在编辑页且输入保留",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "E4 Esc 同样触发确认框",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "E5 确认离开后执行返回并清除守卫",
+      "pass": true,
+      "extra": "chats"
+    },
+    {
+      "name": "E6 Home 同样经过守卫",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "E7 守卫阶段 0 报错",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "F1 删除角色本身",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "F2 全表无残留引用",
+      "pass": true,
+      "extra": "[]"
+    },
+    {
+      "name": "F3 独群整群删除 / 混合群保留其它成员",
+      "pass": true,
+      "extra": "{\"gA\":true,\"gB\":true}"
+    },
+    {
+      "name": "F4 专属世界书条目清理",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "F5 角色相关 localStorage 清理",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "F6 删除后媒体回收",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "F7 删除阶段 0 报错",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "G1 第二个标签页自动同步刷新",
+      "pass": true,
+      "extra": "before empty=true"
+    },
+    {
+      "name": "G2 跨页 media: 图片正确回显",
+      "pass": true,
+      "extra": "data:image/jpeg"
+    },
+    {
+      "name": "G3 多标签阶段 0 报错",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "H1 :root 定义 --panel/--accent 且为实际色值",
+      "pass": true,
+      "extra": "{\"panel\":\"#171c22\",\"accent\":\"#5b8de0\"}"
+    },
+    {
+      "name": "H2 查手机默认跟随全局主题（pk-follow）",
+      "pass": true,
+      "extra": "view pk-follow active"
+    },
+    {
+      "name": "H3 夜间查手机不再硬编码白底",
+      "pass": true,
+      "extra": "rgb(15, 19, 24) / body rgb(15, 19, 24)"
+    },
+    {
+      "name": "I1 整理字段 parse 给出逐条候选",
+      "pass": true,
+      "extra": "年龄→age, 身高→appearance, 口头禅→persona, 最喜欢的食物→persona"
+    },
+    {
+      "name": "I2 学习表相关接口就绪",
+      "pass": true,
+      "extra": "classify,classifyAi,classifyBatch,extractNatural,merge,norm,sentences,parse,result,shapeHint"
+    },
+    {
+      "name": "I3 角色编辑页整理字段入口可用",
+      "pass": true,
+      "extra": ""
+    },
+    {
+      "name": "I4 整理字段阶段 0 报错",
+      "pass": true,
+      "extra": ""
+    }
+  ],
+  "errors": [],
+  "errors2": []
+}

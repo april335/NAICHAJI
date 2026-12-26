@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-beautify="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>关系网 × 人设卡 · 在当前界面上的改法</title>
+<link rel="stylesheet" href="../app/css/app.css">
+<style>
+  *{box-sizing:border-box}
+  body{display:block;min-height:0;margin:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2731}
+  header.top{max-width:1440px;margin:0 auto;padding:26px 32px 18px}
+  header.top h1{margin:0 0 6px;font-size:23px;letter-spacing:.2px}
+  header.top p{margin:0;color:#5b6674;font-size:13.5px;line-height:1.7}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chiprow span{font-size:12px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #d9e0e8;color:#3d4856}
+  .chiprow span b{color:#0b8f4e}
+  .themesw{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:14px}
+  .themesw .tlab{font-size:12px;color:#6c7684;margin-right:4px}
+  .themesw button{border:1px solid #d4dce5;background:#fff;color:#3b4654;border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer;font-family:inherit}
+  .themesw button.on{background:#1f2731;color:#fff;border-color:#1f2731}
+  .flowstrip{max-width:1440px;margin:0 auto 22px;padding:14px 20px;background:#fff;border:1px solid #dfe5ec;border-radius:16px;display:flex;flex-direction:column;gap:10px}
+  .flowstrip .fc-t{display:flex;align-items:baseline;gap:10px;font-size:13px}
+  .flowstrip .fc-t span{color:#7a8592;font-size:12px}
+  .frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px}
+  .fnode{padding:5px 10px;border:1px solid #d9e0e8;border-radius:8px;background:#f7f9fb;color:#384352}
+  .fnode.green{border-color:#9ad9b8;background:#eaf9f0;color:#0b7b46}
+  .fnode.solid{background:#1f2731;border-color:#1f2731;color:#fff}
+  .farrow,.fnote{color:#909ba8}
+  .fnote{margin-left:8px;font-size:11.5px}
+  .gallery{max-width:1440px;margin:0 auto;padding:0 32px 60px;display:flex;flex-direction:column;gap:34px}
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;background:#fff;border:1px solid #dfe5ec;border-radius:20px;padding:22px}
+  .pair-hd{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;padding-bottom:12px;border-bottom:1px solid #e8edf3}
+  .pair-hd .no{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:50%;background:#e64340;color:#fff;font-size:13px;font-weight:700}
+  .pair-hd h2{margin:0;font-size:16px}
+  .pair-hd span{font-size:12.5px;color:#798492}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .col .lab{font-size:12.5px;font-weight:600;color:#5a6573;display:flex;align-items:center;gap:7px}
+  .col .lab i{width:7px;height:7px;border-radius:50%;background:#9aa5b2;display:inline-block}
+  .col.after .lab i{background:#07c160}
+  .col .note{font-size:12px;line-height:1.65;color:#677280;max-width:410px;text-align:center}
+  /* 强制按真实 391px 手机尺寸展示，覆盖 app.css 的大屏放宽规则 */
+  .gallery .device{width:391px;height:760px;max-height:none;padding:10px;border-radius:52px;flex:none}
+  .gallery .screen{border-radius:42px}
+  .gallery .statusbar{height:40px;font-size:12px}
+  .gallery .view{position:absolute;left:0;right:0;top:40px;bottom:0}
+  .gallery .body{padding-bottom:16px}
+  .gallery .vcard-text{margin:0}
+  /* 现状标注层 */
+  .ann{position:absolute;inset:0;pointer-events:none;z-index:90}
+  .ann .box{position:absolute;border:2px dashed #e64340;border-radius:10px}
+  .ann .tag{position:absolute;background:#e64340;color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;box-shadow:0 3px 10px rgba(230,67,64,.32);white-space:nowrap}
+  .ann .arrow{position:absolute;color:#e64340;font-size:12px;font-weight:700}
+  /* 仅在方案稿中新增的少量表现样式：全部基于现有主题变量 */
+  .rn-hl{background:rgba(7,193,96,.14);color:var(--green-d, #06894b);border-radius:3px;padding:0 2px;font-weight:600}
+  :root[data-theme="dark"] .rn-hl{background:rgba(7,193,96,.22);color:#6ed39a}
+  .detect-hd{display:flex;align-items:center;gap:10px;padding:12px 0 8px}
+  .detect-hd .ico{width:32px;height:32px;flex:none;border-radius:10px;background:rgba(7,193,96,.12);color:var(--green,#07c160);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700}
+  .detect-hd .tt{flex:1;min-width:0}
+  .detect-hd .tt b{font-size:13.5px;color:var(--ink);display:block}
+  .detect-hd .tt span{font-size:11.5px;color:var(--ink-3)}
+  .detect-hd .badge{flex:none;font-size:11px;padding:3px 8px;border-radius:999px;background:rgba(7,193,96,.12);color:var(--green-d,#06894b)}
+  :root[data-theme="dark"] .detect-hd .badge{color:#6ed39a}
+  .detect-stat{display:flex;gap:14px;font-size:11.5px;color:var(--ink-3);padding:0 0 10px;border-bottom:1px solid var(--line)}
+  .detect-stat b{color:var(--ink);font-weight:600}
+  .detect-hint{font-size:11px;color:var(--ink-3);line-height:1.55;margin-top:8px}
+  .rn-acts .rn-chip{cursor:default}
+  .src-tag{font-size:10.5px;color:var(--green-d,#06894b);background:rgba(7,193,96,.1);border:1px solid rgba(7,193,96,.28);border-radius:7px;padding:2px 6px;flex:none}
+  :root[data-theme="dark"] .src-tag{color:#6ed39a}
+  .act-sheet{position:absolute;left:0;right:0;bottom:0;z-index:70;background:var(--card);border-radius:20px 20px 0 0;padding:6px 14px 22px;box-shadow:0 -8px 36px rgba(16,24,33,.18);border-top:1px solid var(--line)}
+  .act-sheet .sh-hd{padding:10px 4px 6px;font-size:12px;color:var(--ink-3)}
+  .act-sheet .sh-item{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;padding:12px 6px;text-align:left;font-family:inherit;color:var(--ink);border-bottom:1px solid var(--line)}
+  .act-sheet .sh-item:last-of-type{border-bottom:0}
+  .act-sheet .sh-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(7,193,96,.12);color:var(--green,#07c160);font-size:16px;font-weight:700}
+  .act-sheet .sh-item .t{flex:1;min-width:0}
+  .act-sheet .sh-item .t b{font-size:13.5px;display:block}
+  .act-sheet .sh-item .t span{font-size:11.5px;color:var(--ink-3)}
+  .act-sheet .sh-item .go{color:var(--ink-3)}
+  .cand-chk{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--green,#07c160);background:var(--green,#07c160);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+  .cand-chk.off{background:transparent;color:transparent}
+  .cand-top{display:flex;align-items:center;gap:9px}
+  .cand-top .nm{font-size:13.5px;color:var(--ink);font-weight:600}
+  .cand-top .excerpt{flex:1;text-align:right;font-size:11px;color:var(--ink-3)}
+  .cand-mini{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:11px;color:var(--ink-3)}
+  .cand-mini select{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:7px;padding:3px 6px;font-size:11px;font-family:inherit;max-width:130px}
+  .cand-dup{font-size:11px;color:var(--ink-3);margin-top:5px}
+  .footbar{position:absolute;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 14px 16px;display:flex;gap:8px;z-index:30}
+  .footbar .btn{flex:1}
+  .smallcap{font-size:11px;color:var(--ink-3);padding:0 14px 6px}
+  /* 与真实 #dialogGeneric button.primary 保持完全一致的底色（真实 DOM 只有一个 #dialogGeneric） */
+  .gallery .dialog .foot button.primary{background:var(--green,#07c160);border-color:var(--green,#07c160);color:#fff}
+  :root[data-beautify="editorial"] .gallery .dialog .foot button.primary{background:#F9F7F1!important;color:#A6533B!important}
+  :root[data-beautify="pixel"] .gallery .dialog .foot button.primary{background:#C8C3A6!important;color:#0F380F!important}
+  :root[data-beautify="brutal"] .gallery .dialog .foot button.primary{background:#FFF6D6!important;color:#FF5A5F!important}
+  @media(max-width:980px){.pair{grid-template-columns:1fr}.gallery{padding:0 14px 40px}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>关系网 × 人设卡 —— 就在你现在这套界面上改</h1>
+  <p>不改视觉风格、不换组件：沿用真实 <code>app.css</code> 的 <code>.nav / .vcard / .rn-tabs / .rn-pop / #dialogGeneric / .pf-*</code>。
+     下面每组左边是<strong>当前界面</strong>（红色虚线框 = 改动锚点），右边是<strong>改后效果</strong>。</p>
+  <div class="chiprow">
+    <span>① 人设卡新增「关系网识别」卡</span>
+    <span>② 关系图 <b>＋</b> 拆动作面板</span>
+    <span>③ 人物档案加双入口</span>
+    <span>④ 独立「新建人物」弹窗</span>
+    <span>⑤ 识别结果确认页 + 来源标记</span>
+  </div>
+  <div class="themesw" id="themesw">
+    <span class="tlab">全局主题预览</span>
+    <button type="button" data-preset="default">默认</button>
+    <button type="button" data-preset="editorial">编辑杂志</button>
+    <button type="button" data-preset="pixel">复古掌机</button>
+    <button type="button" data-preset="brutal">撞色贴纸</button>
+    <button type="button" data-preset="night">暗夜黑</button>
+    <button type="button" id="darkTog">夜间模式：关</button>
+  </div>
+</header>
+
+<div class="flowstrip">
+  <div class="fc-t"><b>两条链路都接在现有入口上</b><span>识别只是可选辅助，原来手动建关系的方式完全不动</span></div>
+  <div class="frow">
+    <span class="fnode">详细资料 · 角色设定</span><span class="farrow">→</span>
+    <span class="fnode green">新增「关系网识别」卡</span><span class="farrow">→</span>
+    <span class="fnode">候选确认（勾选 / 改类型 / 匹配已有）</span><span class="farrow">→</span>
+    <span class="fnode solid">导入关系网</span>
+    <span class="fnote">已存在的关系灰显，不重复写入</span>
+  </div>
+  <div class="frow">
+    <span class="fnode">人物关系 <b>＋</b></span><span class="farrow">→</span>
+    <span class="fnode green">动作面板</span><span class="farrow">→</span>
+    <span class="fnode">新增关系（原弹窗）</span><span class="fnode">/</span>
+    <span class="fnode">新建人物</span><span class="fnode">/</span>
+    <span class="fnode">从人设识别</span>
+    <span class="fnote">人物档案页也放同样的两个胶囊入口</span>
+  </div>
+</div>
+
+<main class="gallery">
+
+<!-- ==================== ① 人设卡 ==================== -->
+<section class="pair">
+  <div class="pair-hd"><span class="no">1</span><h2>人设卡（详细资料）：在「角色设定」和「好友关系」之间插一张卡</h2><span>原「好友关系」是通讯好友，与关系网外部节点不混用</span></div>
+  <div class="col before">
+    <div class="lab"><i></i>现状</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title">详细资料</div></div>
+        <div class="body" style="padding-top:12px">
+          <div class="vgroup-hd">角色设定</div>
+          <div class="vcard"><div class="vcard-text">她在旧书店打工，与店长老陈是师徒，和隔壁咖啡店的苏禾是好友；与许家二小姐许明微关系紧张，唯一的亲人是外祖母沈婉。</div></div>
+          <div class="vgroup-hd">好友关系</div>
+          <div class="vcard">
+            <div class="hd">好友 · 已互相介绍 1 位</div>
+            <div class="vrow is-kv"><div class="vr-v" style="display:flex;align-items:center;gap:10px"><span class="avatar" style="background:#7d9aa8;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">苏</span><span style="flex:1">苏禾</span><span class="chip green">互为好友</span></div></div>
+            <div class="btns" style="padding-top:6px"><button class="btn block">介绍给其他 Char（推名片）</button></div>
+          </div>
+          <div class="vcard group-actions"><div class="btns"><button class="btn primary">发消息</button><button class="btn">编辑</button><button class="btn">复制</button><button class="btn danger">删除角色</button></div></div>
+        </div>
+        <div class="ann">
+          <div class="box" style="left:12px;right:12px;top:148px;height:108px"></div>
+          <div class="tag" style="right:16px;top:128px">A · 人名关系词无高亮</div>
+          <div class="box" style="left:12px;right:12px;top:256px;height:34px"></div>
+          <div class="tag" style="right:16px;top:238px">B · 这里插「关系网识别」卡</div>
+        </div>
+      </div>
+    </div></div>
+    <div class="note">当前只有「角色设定」正文和「好友关系」卡片，人设里写着的人物与关系没有入口进关系网。</div>
+  </div>
+  <div class="col after">
+    <div class="lab"><i></i>改后</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title">详细资料</div></div>
+        <div class="body" style="padding-top:12px">
+          <div class="vgroup-hd">角色设定</div>
+          <div class="vcard"><div class="vcard-text">她在旧书店打工，与店长<span class="rn-hl">老陈</span>是<span class="rn-hl">师徒</span>，和隔壁咖啡店的<span class="rn-hl">苏禾</span>是<span class="rn-hl">好友</span>；与许家二小姐<span class="rn-hl">许明微</span><span class="rn-hl">关系紧张</span>，唯一的亲人是外祖母<span class="rn-hl">沈婉</span>。</div></div>
+          <div class="vgroup-hd">关系网</div>
+          <div class="vcard">
+            <div class="detect-hd">
+              <div class="ico">✦</div>
+              <div class="tt"><b>从角色设定识别</b><span>扫描人设中的人物与关系描述</span></div>
+              <span class="badge">扫到 4 位</span>
+            </div>
+            <div class="detect-stat"><span>人物 <b>4 位</b></span><span>关系 <b>4 条</b></span><span>已在关系网 <b>1 条</b></span></div>
+            <div class="btns" style="padding-top:10px"><button class="btn primary block">识别并导入关系网</button></div>
+            <div class="btns"><button class="btn" style="flex:1">新建关系网人物</button><button class="btn" style="flex:1">关闭提示</button></div>
+            <div class="detect-hint">先列出候选供确认，不会直接改动关系网。</div>
+          </div>
+          <div class="vgroup-hd">好友关系</div>
+          <div class="vcard">
+            <div class="hd">好友 · 已互相介绍 1 位</div>
+            <div class="vrow is-kv"><div class="vr-v" style="display:flex;align-items:center;gap:10px"><span class="avatar" style="background:#7d9aa8;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">苏</span><span style="flex:1">苏禾</span><span class="chip green">互为好友</span></div></div>
+            <div class="btns" style="padding-top:6px"><button class="btn block">介绍给其他 Char（推名片）</button></div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+    <div class="note">新增内容全部用现有 <code>.vgroup-hd / .vcard / .btn</code>；角色设定正文只加识别词高亮，不改文字。</div>
+  </div>
+</section>
+
+<!-- ==================== ② 关系图 ＋ ==================== -->
+<section class="pair">
+  <div class="pair-hd"><span class="no">2</span><h2>关系图右上角 ＋：拆成动作面板，原「新增关系」保留为第一项</h2><span>面板复用现有 .rn-pop-card 圆角与描边</span></div>
+  <div class="col before">
+    <div class="lab"><i></i>现状</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">人物关系</div><button class="act">＋</button></div>
+        <div class="rn-tabs"><button class="rn-tab on">关系图</button><button class="rn-tab">人物档案</button></div>
+        <div class="rn-panes"><div class="rn-pane on"><div class="rn-canvas" style="position:relative;height:100%;background:var(--screen)">
+          <svg viewBox="0 0 360 560" style="width:100%;height:100%">
+            <line x1="130" y1="300" x2="235" y2="270" stroke="#e64340" stroke-opacity=".5" stroke-width="2.5"/>
+            <line x1="130" y1="300" x2="195" y2="365" stroke="#576b95" stroke-opacity=".5" stroke-width="2.5"/>
+            <circle cx="130" cy="300" r="23" fill="#5a9e76"/><text x="130" y="305" text-anchor="middle" fill="#fff" font-size="15">林</text>
+            <circle cx="235" cy="270" r="20" fill="#6b7a8c"/><text x="235" y="275" text-anchor="middle" fill="#fff" font-size="14">许</text>
+            <circle cx="195" cy="365" r="20" fill="#6b7a8c"/><text x="195" y="370" text-anchor="middle" fill="#fff" font-size="14">苏</text>
+            <text x="130" y="336" text-anchor="middle" fill="var(--ink)" font-size="12">林晚舟</text>
+            <text x="235" y="303" text-anchor="middle" fill="var(--ink)" font-size="12">许明微</text>
+            <text x="195" y="398" text-anchor="middle" fill="var(--ink)" font-size="12">苏禾</text>
+          </svg>
+          <div class="rn-dock"><button>隐藏外部节点</button><button>重置布局</button><button>编辑模式</button></div>
+        </div></div></div>
+        <div class="mask show"><div class="dialog">
+          <div class="h">新增关系</div>
+          <div class="c"><div class="rn-form">
+            <label>人物 A</label><div class="inp" style="display:flex;justify-content:space-between;align-items:center">许明微<span>⌄</span></div>
+            <input class="inp" placeholder="或输入新名字，创建外部节点">
+            <label>人物 B</label><div class="inp" style="display:flex;justify-content:space-between;align-items:center">林晚舟<span>⌄</span></div>
+            <input class="inp" placeholder="或输入新名字，创建外部节点">
+            <label>关系类型</label><div class="inp" style="display:flex;justify-content:space-between">未填<span>⌄</span></div>
+          </div></div>
+          <div class="foot"><button>取消</button><button class="primary">建立关系</button></div>
+        </div></div>
+        <div class="ann"><div class="box" style="right:8px;top:40px;width:42px;height:48px"></div><div class="tag" style="right:56px;top:48px">点 ＋ 直接进此弹窗</div></div>
+      </div>
+    </div></div>
+    <div class="note">现在点 ＋ 只有「新增关系」一种动作；想单独建一个人物，只能靠两端的新名字输入框顺带生成。</div>
+  </div>
+  <div class="col after">
+    <div class="lab"><i></i>改后</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">人物关系</div><button class="act">＋</button></div>
+        <div class="rn-tabs"><button class="rn-tab on">关系图</button><button class="rn-tab">人物档案</button></div>
+        <div class="rn-panes"><div class="rn-pane on"><div class="rn-canvas" style="position:relative;height:100%;background:var(--screen)">
+          <svg viewBox="0 0 360 560" style="width:100%;height:100%">
+            <line x1="130" y1="300" x2="235" y2="270" stroke="#e64340" stroke-opacity=".5" stroke-width="2.5"/>
+            <line x1="130" y1="300" x2="195" y2="365" stroke="#576b95" stroke-opacity=".5" stroke-width="2.5"/>
+            <circle cx="130" cy="300" r="23" fill="#5a9e76"/><text x="130" y="305" text-anchor="middle" fill="#fff" font-size="15">林</text>
+            <circle cx="235" cy="270" r="20" fill="#6b7a8c"/><text x="235" y="275" text-anchor="middle" fill="#fff" font-size="14">许</text>
+            <circle cx="195" cy="365" r="20" fill="#6b7a8c"/><text x="195" y="370" text-anchor="middle" fill="#fff" font-size="14">苏</text>
+            <text x="130" y="336" text-anchor="middle" fill="var(--ink)" font-size="12">林晚舟</text>
+            <text x="235" y="303" text-anchor="middle" fill="var(--ink)" font-size="12">许明微</text>
+            <text x="195" y="398" text-anchor="middle" fill="var(--ink)" font-size="12">苏禾</text>
+          </svg>
+          <div class="rn-dock"><button>隐藏外部节点</button><button>重置布局</button><button>编辑模式</button></div>
+        </div></div></div>
+        <div class="mask show" style="align-items:flex-end;padding:0"><div class="act-sheet">
+          <div class="sh-hd">要做什么？</div>
+          <button class="sh-item"><span class="sh-ico">↔</span><span class="t"><b>新增关系</b><span>在两个人物之间连线（原来的弹窗）</span></span><span class="go">›</span></button>
+          <button class="sh-item"><span class="sh-ico">＋</span><span class="t"><b>新建关系网人物</b><span>只建人物，或顺带连第一条关系</span></span><span class="go">›</span></button>
+          <button class="sh-item"><span class="sh-ico">✦</span><span class="t"><b>从角色设定识别</b><span>选一个角色，扫描人设里的人物与关系</span></span><span class="go">›</span></button>
+          <div class="btns" style="padding-top:10px"><button class="btn block">取消</button></div>
+        </div></div>
+      </div>
+    </div></div>
+    <div class="note">只改 <code>#rnAdd</code> 的点击行为：先弹动作面板；「新增关系」仍旧调用原来的 <code>openRelationDialog</code>，旧流程零改动。</div>
+  </div>
+</section>
+
+<!-- ==================== ③ 人物档案 ==================== -->
+<section class="pair">
+  <div class="pair-hd"><span class="no">3</span><h2>人物档案页：搜索框下加一行胶囊入口，外部节点显示来源</h2><span>沿用现有 .rn-acts / .rn-chip / .rn-person</span></div>
+  <div class="col before">
+    <div class="lab"><i></i>现状</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">人物关系</div><button class="act">＋</button></div>
+        <div class="rn-tabs"><button class="rn-tab">关系图</button><button class="rn-tab on">人物档案</button></div>
+        <div class="rn-panes"><div class="rn-pane scroll on">
+          <div class="rn-search"><input type="search" placeholder="搜索名字 / 身份 / 备注"></div>
+          <div class="rn-sec-h"><span>联系人</span><b>3</b></div>
+          <div style="padding:0 12px"><button class="rn-person"><span class="avatar" style="background:#5a9e76;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">林</span><div class="grow"><div class="nm">林晚舟</div><div class="sub">旧书店店员</div></div><span class="cnt">3 条关系</span></button>
+          <button class="rn-person"><span class="avatar" style="background:#7d9aa8;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">苏</span><div class="grow"><div class="nm">苏禾</div><div class="sub">未填写身份</div></div><span class="cnt">1 条关系</span></button></div>
+          <div class="rn-sec-h"><span>外部节点</span><b>1</b></div>
+          <div style="padding:0 12px"><button class="rn-person"><span class="rn-avatar-ext avatar" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px">陈</span><div class="grow"><div class="nm">老陈</div><div class="sub">外部节点</div></div><span class="cnt">1 条关系</span></button></div>
+        </div></div>
+        <div class="ann"><div class="box" style="left:12px;right:12px;top:176px;height:36px"></div><div class="tag" style="right:16px;top:152px">A · 加「新建 / 识别」胶囊</div><div class="box" style="left:12px;right:12px;top:376px;height:62px"></div><div class="tag" style="right:16px;top:442px">B · 加来源标记</div></div>
+      </div>
+    </div></div>
+    <div class="note">人物档案只能搜索和点进详情，没有直接建人物的入口；外部节点也看不出是谁导入的。</div>
+  </div>
+  <div class="col after">
+    <div class="lab"><i></i>改后</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">人物关系</div><button class="act">＋</button></div>
+        <div class="rn-tabs"><button class="rn-tab">关系图</button><button class="rn-tab on">人物档案</button></div>
+        <div class="rn-panes"><div class="rn-pane scroll on">
+          <div class="rn-search"><input type="search" placeholder="搜索名字 / 身份 / 备注"></div>
+          <div class="rn-acts"><button class="rn-chip">＋ 新建人物</button><button class="rn-chip">✦ 从角色设定识别</button></div>
+          <div class="rn-sec-h"><span>联系人</span><b>3</b></div>
+          <div style="padding:0 12px"><button class="rn-person"><span class="avatar" style="background:#5a9e76;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">林</span><div class="grow"><div class="nm">林晚舟</div><div class="sub">旧书店店员</div></div><span class="cnt">3 条关系</span></button>
+          <button class="rn-person"><span class="avatar" style="background:#7d9aa8;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px">苏</span><div class="grow"><div class="nm">苏禾</div><div class="sub">未填写身份</div></div><span class="cnt">1 条关系</span></button></div>
+          <div class="rn-sec-h"><span>外部节点</span><b>1</b></div>
+          <div style="padding:0 12px"><button class="rn-person"><span class="rn-avatar-ext avatar" style="width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px">陈</span><div class="grow"><div class="nm">老陈</div><div class="sub">旧书店店长</div></div><span class="src-tag">人设识别</span><span class="cnt">1 条</span></button></div>
+        </div></div>
+      </div>
+    </div></div>
+    <div class="note">「＋ 新建人物」直达 ④；「✦ 从角色设定识别」先选角色再进 ⑤；来源标记与人物详情页的 <code>.pf-tag</code> 一致。</div>
+  </div>
+</section>
+
+<!-- ==================== ④ 新建人物 ==================== -->
+<section class="pair">
+  <div class="pair-hd"><span class="no">4</span><h2>新建关系网人物：独立的 .dialog，复用现有 .rn-form</h2><span>不复用「新增关系」的双端表单</span></div>
+  <div class="col before">
+    <div class="lab"><i></i>现状</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">人物关系</div><button class="act">＋</button></div>
+        <div class="mask show"><div class="dialog">
+          <div class="h">新增关系</div>
+          <div class="c"><div class="rn-form">
+            <label>人物 A</label><div class="inp" style="display:flex;justify-content:space-between">请选择<span>⌄</span></div>
+            <input class="inp" placeholder="或输入新名字，创建外部节点">
+            <label>人物 B</label><div class="inp" style="display:flex;justify-content:space-between">林晚舟<span>⌄</span></div>
+            <input class="inp" placeholder="或输入新名字，创建外部节点">
+            <label>关系类型</label><div class="inp" style="display:flex;justify-content:space-between">未填<span>⌄</span></div>
+            <label>方向</label><div class="rel-dirs"><button class="on">双向</button><button>A → B</button><button>B → A</button></div>
+            <label>重要程度</label><div class="rel-weight"><input type="range" min="1" max="5" value="3"><b>3</b></div>
+            <label>备注</label><input class="inp" placeholder="可选">
+          </div></div>
+          <div class="foot"><button>取消</button><button class="primary">建立关系</button></div>
+        </div></div>
+        <div class="ann"><div class="box" style="left:26px;right:26px;top:228px;height:42px"></div><div class="tag" style="right:30px;top:208px">目前只能在这里顺带输新名字</div></div>
+      </div>
+    </div></div>
+    <div class="note">想先建一个「还没定关系」的人物，只能随便选一端再输名字，建完还要改关系，路径绕。</div>
+  </div>
+  <div class="col after">
+    <div class="lab"><i></i>改后</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">人物关系</div><button class="act">＋</button></div>
+        <div class="mask show"><div class="dialog">
+          <div class="h">新建关系网人物</div>
+          <div class="c"><div class="rn-form">
+            <label>姓名</label><input class="inp" value="老陈" placeholder="必填，如：老陈">
+            <label>身份 <span style="color:var(--ink-3)">（可选）</span></label><input class="inp" value="旧书店店长" placeholder="如：旧书店店长">
+            <label>备注 <span style="color:var(--ink-3)">（可选）</span></label><input class="inp" placeholder="一句话备注">
+            <label>顺带建立关系 <span style="color:var(--ink-3)">（可选）</span></label>
+            <div class="inp" style="display:flex;justify-content:space-between">林晚舟<span>⌄</span></div>
+            <div class="inp" style="display:flex;justify-content:space-between;margin-top:8px">师徒<span>⌄</span></div>
+            <div class="detect-hint">不选关联人物则只建人物，随后可在人物详情 →「关系清单 ＋」连线。</div>
+          </div></div>
+          <div class="foot"><button>仅建人物</button><button class="primary">创建并连线</button></div>
+        </div></div>
+      </div>
+    </div></div>
+    <div class="note">仍是 <code>VP.alert</code> + <code>.rn-form</code>；数据仍写入 <code>externalNodes</code>，关联则复用已有 <code>relate</code> 幂等去重。</div>
+  </div>
+</section>
+
+<!-- ==================== ⑤ 识别确认 + 来源标记 ==================== -->
+<section class="pair">
+  <div class="pair-hd"><span class="no">5</span><h2>识别确认页：候选先给用户过目，导入后再在人物详情标来源</h2><span>用现有 .nav / .body / .vcard / .vrow，不新增页面框架</span></div>
+  <div class="col before">
+    <div class="lab"><i></i>现状</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">人物详情</div><button class="act">编辑</button></div>
+        <div class="body">
+          <div class="pf-head is-ext" style="margin:12px 14px 0;border:1px dashed var(--ink-3);border-radius:14px;padding:14px">
+            <div class="pf-name">老陈</div><div class="pf-sub">旧书店店长</div>
+            <div class="pf-tags"><span class="pf-tag is-type">外部节点</span><span class="pf-tag">温和严厉</span></div>
+          </div>
+          <div class="vcard" style="margin:12px 14px 0"><div class="hd">背景档案</div><div class="pf-row"><div class="pf-k">身份</div><div class="pf-v">旧书店店长</div></div><div class="pf-row"><div class="pf-k">立场</div><div class="pf-v">温和严厉</div></div></div>
+          <div class="pf-group" style="margin:12px 14px"><div class="pf-group-h">关系清单 1</div><button class="pf-rel"><i class="rn-dot" style="background:#07c160"></i><div class="grow"><div class="t">林晚舟<i>师徒</i></div><div class="s">师徒</div></div><span class="pf-rel-arrow">›</span></button></div>
+        </div>
+        <div class="ann"><div class="box" style="left:14px;right:14px;top:98px;height:64px"></div><div class="tag" style="right:18px;top:80px">来源标记加在这里</div></div>
+      </div>
+    </div></div>
+    <div class="note">人物详情已有标签与关系清单，只缺「由谁识别导入」的来源标记与撤销提示。</div>
+  </div>
+  <div class="col after">
+    <div class="lab"><i></i>改后 · 先确认</div>
+    <div class="device"><div class="screen">
+      <div class="statusbar"><span>20:30</span><span class="r">●●● ▰</span></div>
+      <div class="view active">
+        <div class="nav"><button class="back">←</button><div class="title left">识别关系 · 确认</div></div>
+        <div class="body" style="padding-bottom:84px">
+          <div class="smallcap">来自「林晚舟」的角色设定 · 勾选要导入的条目</div>
+          <div class="vcard" style="margin:0 12px 10px">
+            <div class="cand-top"><span class="cand-chk">✓</span><span class="nm">老陈</span><span class="excerpt">「与店长老陈是师徒」</span></div>
+            <div class="cand-mini"><span>导入为</span><select><option>新建人物</option></select><span>关系</span><select><option>师徒</option></select></div>
+            <div class="cand-dup">对应人物：林晚舟（联系人）</div>
+          </div>
+          <div class="vcard" style="margin:0 12px 10px">
+            <div class="cand-top"><span class="cand-chk">✓</span><span class="nm">苏禾</span><span class="excerpt">「和苏禾是好友」</span></div>
+            <div class="cand-mini"><span>导入为</span><select><option>匹配：苏禾（联系人）</option><option>新建人物</option></select><span>关系</span><select><option>好友</option></select></div>
+          </div>
+          <div class="vcard" style="margin:0 12px 10px">
+            <div class="cand-top"><span class="cand-chk">✓</span><span class="nm">许明微</span><span class="excerpt">「关系紧张」</span></div>
+            <div class="cand-mini"><span>导入为</span><select><option>匹配：许明微（联系人）</option><option>新建人物</option></select><span>关系</span><select><option>关系紧张</option></select></div>
+          </div>
+          <div class="vcard" style="margin:0 12px 10px;opacity:.55">
+            <div class="cand-top"><span class="cand-chk off">✓</span><span class="nm">沈婉</span><span class="excerpt">「外祖母沈婉」</span></div>
+            <div class="cand-dup">已在关系网，自动跳过</div>
+          </div>
+          <div class="btns" style="padding:4px 14px"><button class="btn block" style="font-size:12px">手动粘贴人设识别…</button></div>
+        </div>
+        <div class="footbar"><button class="btn">取消</button><button class="btn primary">确认导入 3 位</button></div>
+      </div>
+    </div></div>
+    <div class="note">识别结果只作为候选；已存在关系灰显跳过，(endA, endB, label) 幂等去重，不新增表结构。导入后人物详情 <code>.pf-tags</code> 加 <code>人设识别</code> 小标并给一次撤销。</div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  const R = document.documentElement;
+  const btns = [...document.querySelectorAll('#themesw [data-preset]')];
+  const tog = document.getElementById('darkTog');
+  function sync(){
+    btns.forEach(b => b.classList.toggle('on', b.dataset.preset === R.dataset.beautify));
+    tog.textContent = '夜间模式：' + (R.dataset.theme === 'dark' ? '开' : '关');
+  }
+  btns.forEach(b => b.onclick = () => {
+    R.dataset.beautify = b.dataset.preset;
+    if (b.dataset.preset === 'night') R.dataset.theme = 'dark';
+    else if (R.dataset.theme === 'dark' && b.dataset.preset === 'default') R.dataset.theme = 'light';
+    sync();
+  });
+  tog.onclick = () => { R.dataset.theme = R.dataset.theme === 'dark' ? 'light' : 'dark'; sync(); };
+  sync();
+})();
+</script>
+</body>
+</html>

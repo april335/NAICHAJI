@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绵绵机 · 记忆与 API 用量 UI 稿</title>
+<style>
+  :root{
+    --bg:#eef1f5;--card:#ffffff;--line:#e7ebf0;--ink:#1c232b;--ink2:#5b6570;--ink3:#9aa1a9;
+    --green:#07c160;--green-soft:rgba(7,193,96,.08);--warn:#c9372c;--bar:#f2f4f7;
+    --radius:16px;--r-sm:10px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+    padding:28px 20px 60px}
+  header{max-width:1360px;margin:0 auto 22px}
+  h1{font-size:20px;margin:0 0 6px}
+  .sub{color:var(--ink2);font-size:13px;line-height:1.7;margin:0}
+  .sub b{color:var(--ink)}
+  .grid{max-width:1360px;margin:0 auto;display:grid;gap:22px;
+    grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}
+  .unit{min-width:0}
+  .cap{font-size:12px;color:var(--ink3);line-height:1.6;margin:8px 4px 0}
+  .cap b{color:var(--ink2);font-weight:600}
+  .phone{background:var(--card);border:1px solid var(--line);border-radius:26px;overflow:hidden;
+    box-shadow:0 8px 26px rgba(20,32,48,.07);display:flex;flex-direction:column;height:760px}
+  .sbar{height:26px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:11px;color:var(--ink3);flex:none}
+  .nav{height:46px;display:flex;align-items:center;gap:10px;padding:0 14px;flex:none;
+    border-bottom:1px solid var(--line)}
+  .nav .back{font-size:17px;color:var(--ink2);width:22px}
+  .nav .t{font-size:15px;font-weight:600}
+  .nav .act{margin-left:auto;font-size:13px;color:var(--green);font-weight:600}
+  .body{padding:10px 0 24px;overflow:auto;flex:1;background:var(--bg)}
+  .sec{margin:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:13px 14px}
+  .hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .hd .h{font-size:14px;font-weight:600}
+  .hd .n{margin-left:auto;font-size:11.5px;color:var(--ink3)}
+  .desc{margin:8px 0 0;font-size:11.5px;line-height:1.7;color:var(--ink3)}
+  .desc b{color:var(--ink2);font-weight:600}
+  .row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .row .grow{flex:1;min-width:0}
+  .row .rt{font-size:13.5px}
+  .row .rs{font-size:11.5px;color:var(--ink3);line-height:1.55;margin-top:3px}
+  .sw{width:40px;height:24px;border-radius:99px;background:#d7dce3;position:relative;flex:none;
+    transition:.16s}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:99px;
+    background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.16);transition:.16s}
+  .sw.on{background:var(--green)}
+  .sw.on::after{left:18px}
+  .presets{display:flex;gap:8px;margin-top:10px}
+  .preset{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;
+    cursor:pointer;background:transparent}
+  .preset b{display:block;font-size:13px}
+  .preset span{display:block;margin-top:4px;font-size:10.5px;color:var(--ink3);line-height:1.5}
+  .preset.on{border-color:var(--green);background:var(--green-soft)}
+  .preset.on b{color:var(--green)}
+  .meter{margin-top:11px;padding:11px 12px;border-radius:12px;background:var(--bar)}
+  .meter .mt{display:flex;justify-content:space-between;font-size:11.5px;color:var(--ink3)}
+  .meter .mt b{color:var(--ink);font-size:12px}
+  .bar{height:7px;border-radius:99px;background:#e2e7ee;margin-top:8px;overflow:hidden;display:flex}
+  .bar i{display:block;height:100%}
+  .bar .chat{background:#8fa3b8}
+  .bar .sum{background:var(--green)}
+  .legend{display:flex;gap:12px;margin-top:7px;font-size:10.5px;color:var(--ink3)}
+  .legend i{display:inline-block;width:7px;height:7px;border-radius:2px;margin-right:4px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .chip{display:inline-flex;align-items:center;gap:4px;padding:4px 9px;border-radius:8px;
+    background:var(--bar);font-size:11.5px;color:var(--ink2)}
+  .chip.add{color:var(--green);background:var(--green-soft)}
+  .chip .x{color:var(--ink3);font-size:11px}
+  .field{display:flex;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line)}
+  .field:first-of-type{border-top:0}
+  .field label{font-size:13.5px;flex:1}
+  .field .hint{font-size:11px;color:var(--ink3)}
+  .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .stepper button{border:0;background:transparent;width:28px;height:28px;font-size:14px;color:var(--ink2);
+    cursor:pointer}
+  .stepper span{min-width:48px;text-align:center;font-size:12.5px;font-variant-numeric:tabular-nums}
+  .seg{display:flex;gap:6px}
+  .seg button{flex:1;border:1px solid var(--line);background:transparent;border-radius:9px;
+    padding:7px 0;font-size:12px;color:var(--ink2);cursor:pointer}
+  .seg button.on{border-color:var(--green);color:var(--green);background:var(--green-soft);font-weight:600}
+  .btn{display:block;width:100%;padding:10px 0;border:1px solid var(--line);border-radius:11px;
+    background:transparent;font-size:13.5px;color:var(--ink);cursor:pointer;font-family:inherit}
+  .btn.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:600}
+  .btn.ghost{color:var(--ink2)}
+  .btns{display:flex;gap:8px;margin:12px 12px 0}
+  .note{margin:10px 16px 0;font-size:11px;line-height:1.65;color:var(--ink3)}
+  .est{font-size:10.5px;color:var(--green);background:var(--green-soft);padding:2px 7px;border-radius:7px;
+    white-space:nowrap}
+  .est.warn{color:#a26b00;background:rgba(214,158,46,.12)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{font-size:11px;color:var(--ink3);font-weight:500;text-align:left;padding:0 0 7px}
+  td{padding:8px 0;border-top:1px solid var(--line);vertical-align:top}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  td .m{color:var(--ink3);font-size:11px}
+  .tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10.5px;background:var(--bar);color:var(--ink2)}
+  .tag.ok{background:var(--green-soft);color:var(--green)}
+  .tag.err{background:rgba(201,55,44,.09);color:var(--warn)}
+  .big{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+  .kpis{display:flex;gap:8px;margin-top:10px}
+  .kpi{flex:1;padding:10px 6px;border-radius:12px;background:var(--bar);text-align:center}
+  .kpi b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+  .kpi span{display:block;margin-top:3px;font-size:10.5px;color:var(--ink3)}
+  .state{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:12px;
+    background:var(--bar);font-size:12px;color:var(--ink2);margin-top:9px}
+  .dot{width:8px;height:8px;border-radius:99px;background:var(--green);flex:none}
+  .dot.amber{background:#d69e2e}
+  .dot.grey{background:#aab3bd}
+</style>
+</head>
+<body>
+<header>
+  <h1>记忆与 API 用量 · UI 稿</h1>
+  <p class="sub">
+    目标：把「每 10 条消息调一次总结」压到<b>聊完只调 1 次</b>甚至 <b>0 次</b>，同时让用户看得懂代价。
+    本页是静态视觉稿，<b>不含任何业务代码改动</b>；数值为示意，非真实统计。
+  </p>
+</header>
+
+<div class="grid">
+
+  <!-- ============ S1 记忆策略总览 ============ -->
+  <div class="unit">
+    <div class="phone">
+      <div class="sbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="nav"><span class="back">‹</span><span class="t">记忆与 API 用量</span></div>
+      <div class="body">
+
+        <div class="sec">
+          <div class="hd"><span class="h">一键预设</span><span class="n">先选档，再微调</span></div>
+          <div class="presets">
+            <button class="preset"><b>最省</b><span>≈0 次 / 100 条<br>只存原文摘录</span></button>
+            <button class="preset on"><b>平衡</b><span>≈1 次 / 100 条<br>聊完统一整理</span></button>
+            <button class="preset"><b>最全</b><span>≈10 次 / 100 条<br>每 10 条即时总结</span></button>
+          </div>
+          <div class="meter">
+            <div class="mt"><span>本周请求占比</span><b>总结 3 次 · 聊天 62 次</b></div>
+            <div class="bar"><i class="chat" style="width:95%"></i><i class="sum" style="width:5%"></i></div>
+            <div class="legend"><span><i style="background:#8fa3b8"></i>聊天回复</span><span><i style="background:var(--green)"></i>记忆总结</span></div>
+          </div>
+          <p class="desc">当前档位：<b>平衡</b> —— 达到条数后先标记，<b>空闲 3 分钟</b>或退出应用时统一总结一次。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">高级</span><span class="n">三项可独立开关</span></div>
+          <div class="row">
+            <div class="grow"><div class="rt">空闲合并总结</div>
+              <div class="rs">聊完再记：累计到阈值不立刻请求，空闲后一次性总结整段</div></div>
+            <span class="est">100 条 → 1 次</span>
+            <div class="sw on"></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">关键事件才总结</div>
+              <div class="rs">日常闲聊不总结，命中关键词或会话结束时补记</div></div>
+            <span class="est">日常 0 次</span>
+            <div class="sw on"></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">本地摘要（零调用）</div>
+              <div class="rs">只按规则存「时间 + 谁说了什么」的摘录，点「整理」才调模型</div></div>
+            <span class="est">0 次</span>
+            <div class="sw"></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">API 方案</span><span class="n">主 API 管聊天 · 副 API 管总结</span></div>
+
+          <div class="row" style="border-top:0">
+            <div class="grow"><div class="rt">主 API · 聊天回复</div>
+              <div class="rs">跟随全局默认（当前：deepseek-chat）</div></div>
+            <span class="tag ok">跟随全局</span>
+            <span style="color:#c3c9cf">›</span>
+          </div>
+
+          <div class="row">
+            <div class="grow"><div class="rt">副 API · 记忆总结</div>
+              <div class="rs">单独指定（当前：qwen-turbo · 便宜）</div></div>
+            <span class="tag">已单独设置</span>
+            <span style="color:#c3c9cf">›</span>
+          </div>
+
+          <div class="chips">
+            <span class="chip">主：跟随全局</span>
+            <span class="chip">副：qwen-turbo</span>
+            <span class="chip add">副 API 复用主 API 的方案</span>
+          </div>
+
+          <p class="desc">主 API 决定聊天用哪套方案（在 API 配置里改）；<b>副 API 只用于记忆总结</b>，默认可以复用主 API 的方案，想要更便宜就单独指一套小模型 / 本地模型。这里不再出现「是否启用副 API」之类的开关。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">下一步</span><span class="n">当前预估 1 次调用</span></div>
+          <div class="row" style="border-top:0">
+            <div class="grow"><div class="rt">立即整理一次</div>
+              <div class="rs">对「待总结 18 条」立刻生成一条回顾，会消耗 1 次请求</div></div>
+            <span class="tag ok">1 次</span>
+          </div>
+        </div>
+
+        <p class="note">所有档位只影响「自动生成纪要」；原始消息、四分区记忆、特殊记忆、手动记忆一律不受影响，也不会被删除。</p>
+      </div>
+    </div>
+    <p class="cap"><b>S1 总览：</b>三档预设 + 三项高级开关；API 单独放在下方一块：主 API 管聊天、副 API 管总结。右侧标注是「每 100 条消息的预计请求数」，不是 token。</p>
+  </div>
+
+  <!-- ============ S2 触发规则 ============ -->
+  <div class="unit">
+    <div class="phone">
+      <div class="sbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="nav"><span class="back">‹</span><span class="t">触发规则</span><span class="act">保存</span></div>
+      <div class="body">
+        <div class="sec">
+          <div class="hd"><span class="h">按条数</span><span class="n">用户与角色各算一条</span></div>
+          <div class="field">
+            <label>累计满</label>
+            <div class="stepper"><button>−</button><span>30 条</span><button>＋</button></div>
+          </div>
+          <p class="desc">建议 <b>30 条</b>（约 15 轮）。设成 10 条时，总结请求约占聊天请求的 <b>20%</b>。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">空闲合并</span><span class="n">最省的关键</span></div>
+          <div class="field" style="border-top:0">
+            <label>无新消息满</label>
+            <div class="seg"><button>1 分</button><button class="on">3 分</button><button>5 分</button><button>10 分</button></div>
+          </div>
+          <p class="desc">连续聊天只在结束时总结一次；退出应用时若来不及，下次启动补跑。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">关键事件</span><span class="n">命中即总结一次</span></div>
+          <div class="chips">
+            <span class="chip">告白 <span class="x">×</span></span>
+            <span class="chip">约定 <span class="x">×</span></span>
+            <span class="chip">吵架 <span class="x">×</span></span>
+            <span class="chip">秘密 <span class="x">×</span></span>
+            <span class="chip add">＋ 添加</span>
+          </div>
+          <div class="row" style="margin-top:6px">
+            <div class="grow"><div class="rt">会话结束时补一条</div>
+              <div class="rs">离开会话 / 应用退到后台时总结本段</div></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">同一关键词冷却</div>
+              <div class="rs">避免连续命中反复触发</div></div>
+            <div class="seg" style="width:132px"><button class="on">10 分</button><button>30 分</button></div>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">手动</span><span class="n">永远可用</span></div>
+          <div class="row" style="border-top:0">
+            <div class="grow"><div class="rt">只在我点的时候整理</div>
+              <div class="rs">关闭以上所有自动规则，全手动</div></div>
+            <div class="sw"></div>
+          </div>
+        </div>
+
+        <p class="note">预计：按当前设置，每 100 条消息产生 <b>1</b> 次总结请求；关键词命中另计。</p>
+      </div>
+    </div>
+    <p class="cap"><b>S2 触发规则：</b>把阈值、空闲时长、关键词、结束补记、冷却收在一页。每块下面直接写「预计调用」，避免用户盲调。</p>
+  </div>
+
+  <!-- ============ S3 单角色覆盖 ============ -->
+  <div class="unit">
+    <div class="phone">
+      <div class="sbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="nav"><span class="back">‹</span><span class="t">记忆设置 · 此角色</span><span class="act">保存</span></div>
+      <div class="body">
+        <div class="sec">
+          <div class="hd"><span class="h">生效范围</span><span class="n">默认继承全局</span></div>
+          <div class="field" style="border-top:0">
+            <label>此角色使用</label>
+            <div class="seg"><button class="on">跟随全局</button><button>单独设置</button></div>
+          </div>
+          <div class="state"><span class="dot"></span>当前继承：平衡档 · 空闲 3 分钟 · 关键事件开</div>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">此角色覆盖项</span><span class="n">灰色 = 继承中</span></div>
+          <div class="row" style="border-top:0">
+            <div class="grow"><div class="rt">记忆模式</div><div class="rs">系统自动 / 用户主导 / 关闭总结</div></div>
+            <span class="tag">系统自动</span>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">条数阈值</div><div class="rs">覆盖全局 30 条</div></div>
+            <span class="tag">10 条</span>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">空闲合并</div><div class="rs">此角色剧情连贯，宁可多调两次</div></div>
+            <span class="tag">关闭</span>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">总结模型</div><div class="rs">只允许全局统一绑定，避免每个角色各绑一套</div></div>
+            <span class="tag" style="color:var(--ink3)">不可覆盖</span>
+          </div>
+          <div class="btns" style="margin:12px 0 0">
+            <button class="btn ghost">恢复全部继承</button>
+          </div>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">自定义总结指令</span><span class="n">用户主导生效</span></div>
+          <p class="desc">只在此角色选了「用户主导」时使用；追加在系统四点模板之后，硬约束不可改。</p>
+          <div class="chips"><span class="chip add">编辑指令</span><span class="chip">恢复默认</span></div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><b>S3 单角色：</b>沿用 P0 的「跟随全局 / 覆盖」结构，只把新增的调用策略也纳入覆盖；模型绑定做成全局唯一，不让单角色乱绑。</p>
+  </div>
+
+  <!-- ============ S3b 聊天信息（单聊会话设置）入口 ============ -->
+  <div class="unit">
+    <div class="phone">
+      <div class="sbar"><span>19:55</span><span>●●● ▮</span></div>
+      <div class="nav"><span class="back">‹</span><span class="t">聊天信息</span></div>
+      <div class="body">
+        <div class="sec" style="display:flex;align-items:center;gap:12px">
+          <div style="width:44px;height:44px;border-radius:10px;background:#2f6f70;flex:none"></div>
+          <div class="grow"><b style="font-size:14px">林见夏</b>
+            <div class="rs" style="margin-top:3px">已认识 12 天</div></div>
+        </div>
+
+        <div class="sec">
+          <div class="row" style="border-top:0">
+            <div class="grow"><div class="rt">消息免打扰</div><div class="rs">新消息正常提醒</div></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">角色资料</div><div class="rs">查看该角色档案与记忆</div></div>
+            <span style="color:#c3c9cf">›</span>
+          </div>
+
+          <div class="row">
+            <div class="grow"><div class="rt">自动总结记忆</div>
+              <div class="rs">本会话累计达标后自动摘要，存入该角色长期记忆</div></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">触发条数</div>
+              <div class="rs">用户与角色消息都计入；达标总结后计数清零</div></div>
+            <div class="stepper"><button>−</button><span>30 条</span><button>＋</button></div>
+          </div>
+
+          <div class="row" style="background:var(--green-soft);margin:4px -8px 0;padding:11px 8px;border-radius:12px">
+            <div class="grow">
+              <div class="rt">记忆与用量</div>
+              <div class="rs">平衡 · 12 条回顾 · 待总结 18 条 · 空闲后整理</div>
+            </div>
+            <span class="tag ok">本会话</span>
+            <span style="color:#c3c9cf">›</span>
+          </div>
+
+          <div class="row">
+            <div class="grow"><div class="rt">对话背景</div><div class="rs">纯色 / 上传图片 + 透明度，可只设本会话</div></div>
+            <span style="color:#c3c9cf">›</span>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt" style="color:var(--warn)">重置对话</div>
+              <div class="rs">二次确认后清空当前会话消息，人设与记忆保留</div></div>
+            <span style="color:#c3c9cf">›</span>
+          </div>
+        </div>
+
+        <p class="note">人设与记忆为全局唯一，本页设置只影响当前会话。</p>
+      </div>
+    </div>
+    <p class="cap"><b>S3b 聊天信息（单聊）：</b>单会话入口就在这里。原有「自动总结记忆 / 触发条数」保持原位置与手感，只在下面多加一行<b>「记忆与用量」</b>，右侧直接写出模式、条数与待总结数量。</p>
+  </div>
+
+  <!-- ============ S3c 记忆设置 · 本会话 ============ -->
+  <div class="unit">
+    <div class="phone">
+      <div class="sbar"><span>19:55</span><span>●●● ▮</span></div>
+      <div class="nav"><span class="back">‹</span><span class="t">记忆设置 · 本会话</span><span class="act">保存</span></div>
+      <div class="body">
+        <div class="sec">
+          <div class="hd"><span class="h">生效范围</span><span class="n">优先级：本会话 &gt; 角色 &gt; 全局</span></div>
+          <div class="field" style="border-top:0">
+            <label>本会话使用</label>
+            <div class="seg"><button class="on">覆盖当前会话</button><button>跟随角色</button></div>
+          </div>
+          <div class="state"><span class="dot"></span>当前覆盖：平衡档 · 30 条 · 空闲 3 分钟</div>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">模式</span><span class="n">默认跟随角色</span></div>
+          <div class="presets">
+            <button class="preset on"><b>系统自动</b><span>按规则自动记</span></button>
+            <button class="preset"><b>用户主导</b><span>按你的指令</span></button>
+            <button class="preset"><b>关闭总结</b><span>只留原文</span></button>
+          </div>
+          <p class="desc">关闭只停止<b>新增</b>自动回顾，已有 12 条仍参与对话，也不会被删除。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">触发</span><span class="n">越省越靠下</span></div>
+          <div class="field" style="border-top:0">
+            <label>累计满</label>
+            <div class="stepper"><button>−</button><span>30 条</span><button>＋</button></div>
+          </div>
+          <div class="field">
+            <label>空闲合并</label>
+            <div class="seg"><button>1 分</button><button class="on">3 分</button><button>5 分</button><button>关</button></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">关键事件也总结</div>
+              <div class="rs">命中关键词立刻补记一次</div></div>
+            <div class="sw on"></div>
+          </div>
+          <div class="chips">
+            <span class="chip">告白 <span class="x">×</span></span>
+            <span class="chip">约定 <span class="x">×</span></span>
+            <span class="chip">吵架 <span class="x">×</span></span>
+            <span class="chip add">＋ 关键词</span>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">会话结束时补一条</div>
+              <div class="rs">离开会话 / 退到后台时整理本段</div></div>
+            <div class="sw on"></div>
+          </div>
+          <p class="desc">当前设置预计：每 100 条消息 <b>1</b> 次总结请求。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">用量（本会话）</span><span class="n">仅本地统计</span></div>
+          <div class="kpis">
+            <div class="kpi"><b>41</b><span>聊天请求</span></div>
+            <div class="kpi"><b>2</b><span>总结请求</span></div>
+            <div class="kpi"><b>0</b><span>失败重试</span></div>
+          </div>
+          <table style="margin-top:8px">
+            <tr><th>时间</th><th>来源</th><th>操作</th></tr>
+            <tr><td class="num">21:04</td><td><span class="tag ok">空闲合并</span> <span class="m">第 41–58 条</span></td><td><span class="tag">撤销</span></td></tr>
+            <tr><td class="num">18:22</td><td><span class="tag ok">关键事件</span> <span class="m">命中「约定」</span></td><td><span class="tag">撤销</span></td></tr>
+          </table>
+          <div class="row">
+            <div class="grow"><div class="rt">主 API · 聊天</div><div class="rs">跟随全局 · deepseek-chat</div></div>
+            <span class="tag" style="color:var(--ink3)">全局设置</span>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">副 API · 总结</div><div class="rs">qwen-turbo · 已单独设置</div></div>
+            <span class="tag" style="color:var(--ink3)">全局设置</span>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">查看全部用量</div><div class="rs">近 7 天 · 所有角色 · 可撤销写入</div></div>
+            <span style="color:#c3c9cf">›</span>
+          </div>
+        </div>
+
+        <div class="btns">
+          <button class="btn primary">立即整理一次（1 次请求）</button>
+          <button class="btn ghost">全部继承角色设置</button>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><b>S3c 记忆设置 · 本会话：</b>点「记忆与用量」进这一页，所有开关落在本会话（chat_setting），不改角色档案；记忆档案 App 里对应角色会标「本会话已覆盖」。返回仍是聊天信息页。</p>
+  </div>
+
+  <!-- ============ S4 用量面板 ============ -->
+  <div class="unit">
+    <div class="phone">
+      <div class="sbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="nav"><span class="back">‹</span><span class="t">用量与记录</span><span class="act">清空</span></div>
+      <div class="body">
+        <div class="sec">
+          <div class="hd"><span class="h">近 7 天</span><span class="n">仅本地统计</span></div>
+          <div class="kpis">
+            <div class="kpi"><b>62</b><span>聊天请求</span></div>
+            <div class="kpi"><b>3</b><span>总结请求</span></div>
+            <div class="kpi"><b>1</b><span>失败重试</span></div>
+          </div>
+          <p class="desc">总结占全部请求 <b>4.6%</b>；平均每次总结输入 <b>1.8k</b> token、输出 <b>260</b> 字。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">最近写入</span><span class="n">24 小时内可撤销</span></div>
+          <table>
+            <tr><th>时间</th><th>来源</th><th>区间</th><th>操作</th></tr>
+            <tr>
+              <td class="num">21:04<div class="m">今天</div></td>
+              <td><span class="tag ok">空闲合并</span><div class="m">本地摘要 · 0 次调用</div></td>
+              <td class="num">第 41–58 条</td>
+              <td><span class="tag">撤销</span></td>
+            </tr>
+            <tr>
+              <td class="num">18:22<div class="m">今天</div></td>
+              <td><span class="tag ok">关键事件</span><div class="m">命中「约定」· 1 次</div></td>
+              <td class="num">第 33–40 条</td>
+              <td><span class="tag">撤销</span></td>
+            </tr>
+            <tr>
+              <td class="num">11:07<div class="m">今天</div></td>
+              <td><span class="tag err">生成失败</span><div class="m">待补跑 · 已退避</div></td>
+              <td class="num">第 19–32 条</td>
+              <td><span class="tag">重试</span></td>
+            </tr>
+          </table>
+          <p class="desc">失败不再静默：记在角色档案上，按 30 秒 / 5 分 / 30 分退避重试，不会每条消息都打一次。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">API 分工</span><span class="n">主聊天 / 副总结</span></div>
+          <div class="row" style="border-top:0">
+            <div class="grow"><div class="rt">主 API</div>
+              <div class="rs">跟随全局 · deepseek-chat · 62 次</div></div>
+          </div>
+          <div class="row">
+            <div class="grow"><div class="rt">副 API</div>
+              <div class="rs">qwen-turbo · 3 次 · 平均 1.8k token</div></div>
+          </div>
+          <p class="desc">按 API 分开统计，方便判断副 API 是否真的更省；副 API 选了「复用主 API」时这里合并为主 API 一行。</p>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><b>S4 用量：</b>让「省」可被验证：请求数、占比、平均 token、每次写入的来源与撤销入口，失败重试也在这里可见。</p>
+  </div>
+
+  <!-- ============ S5 状态与空态 ============ -->
+  <div class="unit">
+    <div class="phone">
+      <div class="sbar"><span>9:41</span><span>●●● ▮</span></div>
+      <div class="nav"><span class="back">‹</span><span class="t">记忆体检（状态稿）</span></div>
+      <div class="body">
+        <div class="sec">
+          <div class="hd"><span class="h">待总结</span><span class="n">不阻塞聊天</span></div>
+          <div class="state"><span class="dot amber"></span>已累计 18 条，空闲 2 分钟后自动整理</div>
+          <p class="desc">此时不发起任何请求；继续聊只会合并进同一段。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">整理中</span><span class="n">串行锁</span></div>
+          <div class="state"><span class="dot"></span>正在整理第 41–58 条…（1 次请求）</div>
+          <p class="desc">同一角色同一时间只跑一个总结任务，避免重复计费。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">失败待补跑</span><span class="n">已退避</span></div>
+          <div class="state"><span class="dot amber"></span>上次失败：接口未返回内容 · 5 分钟后重试（1/3）</div>
+          <p class="desc">退避期间不再发起请求；可在记录页手动「立即重试」。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">本地摘要模式</span><span class="n">0 次调用</span></div>
+          <div class="state"><span class="dot grey"></span>只存原文摘录，点「整理」才会调用模型</div>
+          <p class="desc">摘要条目标「本地摘录」，与模型纪要样式区分，可随时升级成模型纪要。</p>
+        </div>
+
+        <div class="sec">
+          <div class="hd"><span class="h">已关闭</span><span class="n">记忆保留</span></div>
+          <div class="state"><span class="dot grey"></span>关闭总结：不再新增回顾，已有 12 条仍在对话中使用</div>
+        </div>
+      </div>
+    </div>
+    <p class="cap"><b>S5 状态：</b>五种状态各有明确文案与颜色，用户始终知道「现在有没有在花请求、下一次什么时候花」。</p>
+  </div>
+
+</div>
+</body>
+</html>

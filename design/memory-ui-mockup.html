@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>角色记忆 · UI 高保真稿</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --bg:#eef0f3; --screen:#f6f7f8; --card:#fff; --line:#eef0f3;
+    --ink:#16181c; --ink2:#5b626b; --ink3:#9aa1a9;
+    --green:#07c160; --blue:#2f6fdb; --amber:#b8801f; --red:#c9372c;
+    --r-card:16px; --r-ctrl:10px; --shadow:0 2px 10px rgba(30,50,75,.06);
+  }
+  body{margin:0;background:radial-gradient(1200px 600px at 20% 0%,#f7f9fb,#dfe4ea 70%);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink)}
+  .head{max-width:1480px;margin:0 auto;padding:34px 24px 8px}
+  .head h1{margin:0 0 6px;font-size:21px;letter-spacing:.01em}
+  .head p{margin:0;font-size:12.5px;color:var(--ink2);line-height:1.8}
+  .head .tag{display:inline-block;margin-right:8px;padding:2px 8px;border-radius:999px;
+    background:#fff;border:1px solid var(--line);font-size:11px;color:var(--ink2)}
+  .stage{max-width:1480px;margin:0 auto;padding:22px 24px 60px;display:flex;gap:26px;flex-wrap:wrap;align-items:flex-start}
+  .col{width:391px;flex:none}
+  .col h2{margin:0 0 4px;font-size:13.5px;color:var(--ink)}
+  .col .cap{margin:0 0 12px;font-size:11.5px;color:var(--ink2);line-height:1.7;min-height:34px}
+  .phone{width:391px;height:780px;border-radius:34px;background:var(--screen);
+    border:8px solid #e3e6ea;box-shadow:0 18px 40px rgba(38,50,65,.16);overflow:hidden;
+    display:flex;flex-direction:column;position:relative}
+  .status{height:34px;display:flex;align-items:center;justify-content:space-between;
+    padding:0 18px;font-size:11.5px;color:var(--ink2);flex:none}
+  .nav{height:46px;display:flex;align-items:center;padding:0 12px;gap:8px;flex:none;
+    border-bottom:1px solid var(--line);background:var(--screen)}
+  .nav .back{width:28px;height:28px;border:0;background:none;color:var(--ink2);font-size:17px;line-height:1}
+  .nav .t{font-size:15px;font-weight:600;flex:1;text-align:center}
+  .nav .act{width:44px;text-align:center;font-size:12.5px;color:var(--blue);background:none;border:0}
+  .body{flex:1;overflow:auto;padding:12px 14px 22px}
+  .body::-webkit-scrollbar{width:0}
+  .sec{margin:16px 2px 8px;font-size:12px;color:var(--ink3);display:flex;align-items:center;gap:6px}
+  .sec:first-child{margin-top:2px}
+  .sec .hint{margin-left:auto;color:var(--ink3);font-size:11px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+  .pad{padding:12px 13px}
+  .row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row .tx{flex:1;min-width:0}
+  .row .tx b{display:block;font-size:13.5px;font-weight:600}
+  .row .tx span{display:block;font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.55}
+  .row .v{font-size:12px;color:var(--ink3);flex:none}
+  .switch{width:44px;height:26px;border-radius:999px;background:#dfe3e8;border:0;position:relative;flex:none;transition:background .18s}
+  .switch::after{content:"";position:absolute;left:2px;top:2px;width:22px;height:22px;border-radius:50%;
+    background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .18s}
+  .switch.on{background:var(--green)}
+  .switch.on::after{left:20px}
+  /* 模式卡 */
+  .modes{display:flex;flex-direction:column;gap:9px}
+  .mode{display:flex;gap:10px;padding:12px;border:1px solid var(--line);border-radius:14px;
+    background:var(--card);cursor:pointer;position:relative}
+  .mode.on{border:2px solid var(--blue);padding:11px}
+  .mode .radio{width:18px;height:18px;border-radius:50%;border:1.5px solid #cfd6de;flex:none;margin-top:1px}
+  .mode.on .radio{border-color:var(--blue);background:radial-gradient(circle,var(--blue) 0 45%,#fff 46%)}
+  .mode .tx{flex:1;min-width:0}
+  .mode .tx b{display:block;font-size:13.5px}
+  .mode .tx p{margin:4px 0 0;font-size:11.5px;color:var(--ink2);line-height:1.6}
+  .mode .who{display:inline-block;margin-top:6px;font-size:10.5px;padding:2px 7px;border-radius:999px;
+    background:#f3f6fa;color:var(--ink2)}
+  .mode.on .who{background:#e8f1ff;color:var(--blue)}
+  .note{margin:10px 2px 0;font-size:11px;color:var(--ink3);line-height:1.75}
+  /* 色条 */
+  .swatches{display:flex;gap:5px;margin-top:8px}
+  .swatches i{height:6px;border-radius:3px;flex:1;display:block}
+  /* 体检卡 */
+  .health{padding:14px;border-radius:18px;background:linear-gradient(160deg,#fff,#f8fafc);
+    border:1px solid var(--line);box-shadow:var(--shadow)}
+  .health .top{display:flex;align-items:center;gap:8px}
+  .health .top b{font-size:15px}
+  .health .top .chip{margin-left:auto}
+  .chip{font-size:10.5px;padding:3px 8px;border-radius:999px;background:#eef7f1;color:#0d8a49;border:1px solid #d9eee2}
+  .chip.warn{background:#fff6e8;color:#a8721a;border-color:#f5e3c6}
+  .chip.gray{background:#f3f5f8;color:var(--ink2);border-color:var(--line)}
+  .meter{margin-top:12px;height:10px;border-radius:6px;overflow:hidden;display:flex;background:#eef1f5}
+  .meter i{height:100%;display:block}
+  .legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:9px;font-size:10.5px;color:var(--ink2)}
+  .legend span{display:flex;align-items:center;gap:5px}
+  .legend b{width:7px;height:7px;border-radius:2px;display:block}
+  .kv{display:flex;align-items:center;gap:8px;margin-top:11px;font-size:12px;color:var(--ink2)}
+  .kv .n{margin-left:auto;color:var(--ink);font-variant-numeric:tabular-nums}
+  .kv .n.warn{color:var(--amber)}
+  /* 分区条 */
+  .tabs{display:flex;gap:6px;padding:2px 0 0}
+  .tabs button{flex:1;height:30px;border-radius:999px;border:1px solid var(--line);background:var(--card);
+    color:var(--ink2);font-size:12px}
+  .tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+  .item{padding:11px 13px;border-bottom:1px solid var(--line)}
+  .item:last-child{border-bottom:0}
+  .item .t{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600}
+  .item .t .date{font-size:10.5px;font-weight:400;color:var(--ink3);margin-left:auto}
+  .item p{margin:5px 0 0;font-size:12px;color:var(--ink2);line-height:1.65}
+  .item .meta{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .item .meta .chip{font-size:10px}
+  /* 规则行 */
+  .rule{display:flex;align-items:center;gap:10px;padding:11px 13px;border-bottom:1px solid var(--line)}
+  .rule:last-child{border-bottom:0}
+  .rule .tx{flex:1;min-width:0}
+  .rule .tx b{display:block;font-size:13px;font-weight:600}
+  .rule .tx span{display:block;font-size:11px;color:var(--ink3);margin-top:2px}
+  .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:999px;overflow:hidden;background:#fff}
+  .stepper button{width:28px;height:26px;border:0;background:#f6f8fa;color:var(--ink2);font-size:14px}
+  .stepper span{width:40px;text-align:center;font-size:12px;font-variant-numeric:tabular-nums}
+  .tagin{display:flex;flex-wrap:wrap;gap:6px;padding:11px 13px}
+  .tag{display:flex;align-items:center;gap:5px;font-size:11.5px;padding:4px 8px;border-radius:8px;
+    background:#f2f6fb;color:#2b5f9e;border:1px solid #e0ebf8}
+  .tag button{border:0;background:none;color:#7c98b8;font-size:12px;line-height:1;padding:0}
+  .taginput{display:flex;align-items:center;gap:6px;padding:0 13px 12px}
+  .taginput input{flex:1;height:32px;border:1px solid var(--line);border-radius:9px;padding:0 10px;
+    font-size:12px;color:var(--ink);background:var(--screen)}
+  .taginput button{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--blue);
+    background:#fff;color:var(--blue);font-size:12px}
+  /* 草稿 */
+  .draft{padding:12px 13px;border-bottom:1px solid var(--line)}
+  .draft:last-child{border-bottom:0}
+  .draft .h{display:flex;align-items:center;gap:8px}
+  .draft .h b{font-size:13px}
+  .draft .h .chip{margin-left:auto}
+  .draft p{margin:6px 0 0;font-size:12px;color:var(--ink2);line-height:1.7}
+  .acts{display:flex;gap:8px;margin-top:9px}
+  .acts button{flex:1;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12px;color:var(--ink2)}
+  .acts button.pri{border-color:var(--blue);color:var(--blue);font-weight:600}
+  .acts button.ghost{color:var(--ink3)}
+  .linkbtn{border:0;background:none;color:var(--blue);font-size:11.5px;padding:0;flex:none}
+  .ta{width:100%;height:118px;border:1px solid var(--line);border-radius:12px;padding:10px 11px;
+    font-size:12px;line-height:1.75;background:var(--card);resize:none;font-family:inherit;color:var(--ink);
+    box-shadow:var(--shadow)}
+  .varbtn{font-size:11.5px;padding:4px 8px;border-radius:8px;background:#f2f6fb;color:#2b5f9e;
+    border:1px solid #e0ebf8}
+  .segsm{display:flex;gap:5px}
+  .segsm button{height:26px;padding:0 9px;border-radius:7px;border:1px solid var(--line);
+    background:var(--screen);color:var(--ink2);font-size:11.5px}
+  .segsm button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .foot{position:sticky;bottom:0;margin:14px 0 0;padding:10px 0 0;background:linear-gradient(180deg,rgba(246,247,248,0),var(--screen) 30%)}
+  .foot button{width:100%;height:42px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13.5px}
+  .foot button.pri{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600}
+  .empty{padding:26px 14px;text-align:center;font-size:12px;color:var(--ink3);line-height:1.8}
+  .divider{height:1px;background:var(--line);margin:12px 0}
+  .kbd{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#f2f4f7;border:1px solid var(--line);
+    border-radius:5px;padding:1px 5px}
+</style>
+</head>
+<body>
+
+<div class="head">
+  <h1>角色记忆 · UI 高保真稿（静态，不含业务代码）</h1>
+  <p>
+    <span class="tag">9 屏</span><span class="tag">多角色</span><span class="tag">记忆模式 A/B/C</span><span class="tag">自定义总结指令</span><span class="tag">总结规则可配</span><span class="tag">记忆体检</span><span class="tag">24 小时撤销</span><span class="tag">草稿可选</span>
+    配色沿用现有变量（--card / --line / --ink / --blue），五套主题可直接复用。下面每屏都可点：模式切换、开关、关键词增删、草稿采纳/忽略。
+  </p>
+</div>
+
+<div class="stage">
+
+  <!-- S0 多角色总览 -->
+  <div class="col">
+    <h2>S0 · 多角色总览（记忆档案首页）</h2>
+    <p class="cap">角色多时先回答"谁需要管"：按积压/最近活跃排序，每行直接看到模式、欠账与最近一次总结。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">记忆档案</div><button class="act" id="batchToggle">管理</button></div>
+      <div class="body">
+        <div class="sec">记忆总览<span class="hint">5 个角色 · 全局默认：系统自动 · 10 条</span></div>
+        <div class="card">
+          <div class="kv" style="margin:12px 13px 0">总记忆条数<span class="n">286 条</span></div>
+          <div class="kv" style="margin:9px 13px 0">未总结<span class="n warn">3 个角色共 21 条</span></div>
+          <div class="kv" style="margin:9px 13px 13px">最近失败<span class="n">2 条（可补跑）</span></div>
+          <div class="row" style="border-top:1px solid var(--line);cursor:pointer">
+            <div class="tx"><b>最近写入</b><span>24 小时内可撤销 / 修改，共 6 条</span></div><div class="v">›</div>
+          </div>
+        </div>
+
+        <div class="sec">按积压排序<span class="hint">点右上「管理」批量处理</span></div>
+        <div class="card">
+          <div class="row" style="cursor:pointer">
+            <div style="width:34px;height:34px;border-radius:10px;background:#e8f1ff;color:#2f6fdb;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none">林</div>
+            <div class="tx"><b>林夏</b><span>32 条 · 最近总结 12-19 · 积压 6 条</span></div>
+            <span class="chip">系统自动</span><div class="v">›</div>
+          </div>
+          <div class="row" style="cursor:pointer">
+            <div style="width:34px;height:34px;border-radius:10px;background:#f3ecff;color:#7a4ddb;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none">周</div>
+            <div class="tx"><b>周野</b><span>64 条 · 最近总结 12-18 · 积压 9 条</span></div>
+            <span class="chip warn">待整理</span><div class="v">›</div>
+          </div>
+          <div class="row" style="cursor:pointer">
+            <div style="width:34px;height:34px;border-radius:10px;background:#eaf7ef;color:#0d8a49;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none">阿</div>
+            <div class="tx"><b>阿岚</b><span>18 条 · 最近总结 12-14 · 积压 0 条</span></div>
+            <span class="chip gray">用户主导</span><div class="v">›</div>
+          </div>
+          <div class="row" style="cursor:pointer">
+            <div style="width:34px;height:34px;border-radius:10px;background:#fff2e8;color:#b8801f;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none">陈</div>
+            <div class="tx"><b>陈一</b><span>152 条 · 最近总结 12-20 · 积压 0 条</span></div>
+            <span class="chip">系统自动</span><div class="v">›</div>
+          </div>
+          <div class="row" style="cursor:pointer">
+            <div style="width:34px;height:34px;border-radius:10px;background:#f2f4f7;color:#7a828b;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;flex:none">临</div>
+            <div class="tx"><b>临时角色</b><span>20 条 · 未开启自动总结</span></div>
+            <span class="chip gray">关闭总结</span><div class="v">›</div>
+          </div>
+        </div>
+
+        <div class="card" id="batchbar" style="display:none;margin-top:12px">
+          <div class="row"><div class="tx"><b>已选 2 个角色</b><span>批量只改选中项，未选中的不变</span></div></div>
+          <div class="acts" style="padding:0 13px 12px;display:flex;gap:8px">
+            <button class="pri">统一模式</button><button>统一规则</button><button>立即整理</button>
+          </div>
+        </div>
+
+        <div class="note">记忆按角色隔离：A 角色不知道你在 B 角色那里说过什么。是否共享「关于我」由下面的用户档案开关决定。</div>
+        <div class="foot"><button class="pri">新建角色记忆设置</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S1 记忆档案首页 -->
+  <div class="col">
+    <h2>S1 · 记忆档案首页（改造现有页）</h2>
+    <p class="cap">顶部新增「记忆体检卡」：模式、积压、预算占用、失败补跑。原有四分区与回顾列表保留在下方。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">记忆档案</div><button class="act">设置</button></div>
+      <div class="body">
+        <div class="health">
+          <div class="top"><b>林夏</b><span class="chip">系统自动</span></div>
+          <div class="kv">记忆占用<span class="n">1,240 / 2,100 token</span></div>
+          <div class="meter">
+            <i style="width:9%;background:#8b5cf6"></i>
+            <i style="width:21%;background:#2f6fdb"></i>
+            <i style="width:26%;background:#07c160"></i>
+            <i style="width:4%;background:#f0a12b"></i>
+            <i style="width:4%;background:#9aa1a9"></i>
+          </div>
+          <div class="legend">
+            <span><b style="background:#8b5cf6"></b>特殊记忆 9%</span>
+            <span><b style="background:#2f6fdb"></b>事实 21%</span>
+            <span><b style="background:#07c160"></b>最近纪要 26%</span>
+            <span><b style="background:#f0a12b"></b>相关旧事 4%</span>
+            <span><b style="background:#9aa1a9"></b>事件 4%</span>
+          </div>
+          <div class="kv">未总结消息<span class="n warn">6 条（≥10 自动总结）</span></div>
+          <div class="kv">最近失败<span class="n">无</span></div>
+          <div class="kv">恋恋记忆<span class="n">已并入同一套</span></div>
+        </div>
+
+        <div class="sec">分区<span class="hint">手动条目优先，不参与压缩</span></div>
+        <div class="card">
+          <div class="row"><div class="tx"><b>关于用户</b><span>32 条 · 最近 12-18</span></div><div class="v">›</div></div>
+          <div class="row"><div class="tx"><b>共同经历</b><span>48 条 · 最近 12-19</span></div><div class="v">›</div></div>
+          <div class="row"><div class="tx"><b>关系变化</b><span>11 条 · 最近 12-16</span></div><div class="v">›</div></div>
+          <div class="row"><div class="tx"><b>特殊记忆</b><span>6 条 · 承诺 / 冲突 / 秘密</span></div><div class="v">›</div></div>
+        </div>
+
+        <div class="sec">最近回顾<span class="hint">最新 2 条必注入</span></div>
+        <div class="card">
+          <div class="item">
+            <div class="t">12-19 线上聊天<span class="date">12-19 22:10</span></div>
+            <p>她加班到很晚，你陪她聊到十一点；说好周六一起去看家具展。</p>
+            <div class="meta"><span class="chip gray">系统生成</span><span class="chip">含未完成约定</span></div>
+          </div>
+          <div class="item">
+            <div class="t">12-18 线索（阶段纪要）<span class="date">12-18</span></div>
+            <p>这一周她情绪起伏较大，主要围绕换工作与搬家两件事；你答应帮她改简历。</p>
+            <div class="meta"><span class="chip gray">6 条合并</span><span class="chip gray">可展开原文</span></div>
+          </div>
+        </div>
+
+        <div class="foot"><button class="pri">立即整理（补跑 + 去重 + 压缩）</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S2 记忆设置 -->
+  <div class="col">
+    <h2>S2 · 记忆设置（模式 A/B/C）</h2>
+    <p class="cap">三张卡而不是一个开关：每张都写清"会发生什么、适合谁"。顶部标明生效范围（全局 / 此角色）。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">记忆设置</div><button class="act">保存</button></div>
+      <div class="body">
+        <div class="sec">生效范围</div>
+        <div class="card">
+          <div class="row"><div class="tx"><b>此角色单独设置</b><span>关闭则跟随全局默认（系统自动 · 每 10 条）</span></div><button class="switch on" aria-label="单独设置"></button></div>
+        </div>
+
+        <div class="sec">总结模式<span class="hint" id="modeNow">当前：系统自动</span></div>
+        <div class="modes" id="modes">
+          <div class="mode on" data-mode="a">
+            <div class="radio"></div>
+            <div class="tx"><b>系统自动总结</b>
+              <p>每 10 条消息自动总结一次，并解析角色自报的记忆标记。省心，适合大多数角色。</p>
+              <span class="who">推荐 · 新角色默认</span>
+            </div>
+          </div>
+          <div class="mode" data-mode="b">
+            <div class="radio"></div>
+            <div class="tx"><b>用户主导</b>
+              <p>总结指令、触发方式、结果去向都由你定：可以自己写「怎么总结」，也可以选直接生效或先看草稿。</p>
+              <span class="who">适合想按自己标准记的设定</span>
+            </div>
+          </div>
+          <div class="mode" data-mode="c">
+            <div class="radio"></div>
+            <div class="tx"><b>关闭总结</b>
+              <p>不再自动生成纪要，只保留原始消息与你手写的记忆。已有记忆不会被删除。</p>
+              <span class="who">适合短剧情 / 临时角色</span>
+            </div>
+          </div>
+        </div>
+        <div class="note" id="modeNote">关闭总结 ≠ 清空记忆：已有内容继续保留，只是不再自动新增。</div>
+
+        <div class="sec">总结内容</div>
+        <div class="card">
+          <div class="row"><div class="tx"><b>聚焦角色 × 用户</b><span>发生了什么 / 用户信息 / 关系变化 / 约定与未完成</span></div><button class="switch on" aria-label="聚焦角色与用户"></button></div>
+          <div class="row"><div class="tx"><b>角色自报记忆标记</b><span>允许角色在回复里主动写入记忆（按「结果去向」决定直接生效或进草稿）</span></div><button class="switch on" aria-label="自报标记"></button></div>
+          <div class="row"><div class="tx"><b>总结指令</b><span>自定义指令 · 只记她主动说的事，工作单独一段</span></div><div class="v">›</div></div>
+          <div class="row"><div class="tx"><b>结果去向</b><span>直接生效（默认）· 可改为先草稿</span></div><div class="v">›</div></div>
+          <div class="row"><div class="tx"><b>附加要求</b><span>例如：特别记住她提到的家人；不记录争吵细节</span></div><div class="v">›</div></div>
+        </div>
+
+        <div class="sec">触发规则<span class="hint">3 条生效</span></div>
+        <div class="card">
+          <div class="row"><div class="tx"><b>每 10 条消息</b><span>用户 + 角色各算一条，约 5 轮</span></div><div class="v">›</div></div>
+          <div class="row"><div class="tx"><b>关键词命中</b><span>告白、吵架、约定、秘密</span></div><div class="v">›</div></div>
+          <div class="row"><div class="tx"><b>会话结束时补一条</b><span>离开应用 / 切换角色时</span></div><div class="v">›</div></div>
+        </div>
+
+        <div class="foot"><button class="pri">保存设置</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S3 触发规则 -->
+  <div class="col">
+    <h2>S3 · 总结规则（用户自定义）</h2>
+    <p class="cap">不写表达式，只给「开关 + 数值 + 标签」。多条规则同时命中只总结一次，避免重复计费。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">总结规则</div><button class="act">恢复默认</button></div>
+      <div class="body">
+        <div class="sec">按数量</div>
+        <div class="card">
+          <div class="rule"><div class="tx"><b>每 N 条消息</b><span>默认 10 条 ≈ 5 轮</span></div>
+            <div class="stepper" data-step="msg"><button data-d="-1">−</button><span>10</span><button data-d="1">+</button></div>
+            <button class="switch on" aria-label="按消息条数"></button>
+          </div>
+          <div class="rule"><div class="tx"><b>每 N 轮对话</b><span>按用户消息计，关闭时不生效</span></div>
+            <div class="stepper" data-step="round"><button data-d="-1">−</button><span>5</span><button data-d="1">+</button></div>
+            <button class="switch" aria-label="按轮数"></button>
+          </div>
+        </div>
+
+        <div class="sec">按事件<span class="hint">命中即总结，30 分钟冷却</span></div>
+        <div class="card">
+          <div class="tagin" id="tags">
+            <span class="tag">告白<button>×</button></span>
+            <span class="tag">吵架<button>×</button></span>
+            <span class="tag">约定<button>×</button></span>
+            <span class="tag">秘密<button>×</button></span>
+          </div>
+          <div class="taginput"><input id="tagInput" placeholder="输入关键词，回车添加"><button id="tagAdd">添加</button></div>
+        </div>
+
+        <div class="sec">按时间 / 场景</div>
+        <div class="card">
+          <div class="rule"><div class="tx"><b>每天整理一次</b><span>23:00 · 仅在当天有新消息时</span></div><button class="switch on" aria-label="每日整理"></button></div>
+          <div class="rule"><div class="tx"><b>会话结束补一条</b><span>离开应用 / 切换角色 / 邂逅结束</span></div><button class="switch on" aria-label="会话结束"></button></div>
+          <div class="rule"><div class="tx"><b>线下邂逅结束</b><span>结束时生成一条收尾纪要</span></div><button class="switch on" aria-label="邂逅结束"></button></div>
+        </div>
+
+        <div class="sec">总结重点（附加要求）</div>
+        <div class="card pad">
+          <div style="font-size:12px;color:var(--ink2);line-height:1.75">特别记住她提到的家人和生日；争吵只记结论，不记细节；她的工作变动要单独写清楚。</div>
+          <div style="margin-top:10px;font-size:11px;color:var(--ink3)">会追加到默认模板末尾，不覆盖四点结构。</div>
+        </div>
+
+        <div class="note">规则同时满足时只写一条纪要（同区间幂等）；关闭总结模式后，本页所有规则暂停，但配置保留。</div>
+        <div class="foot"><button class="pri">保存规则</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S4 草稿确认 -->
+  <div class="col">
+    <h2>S4 · 草稿确认（B 模式）</h2>
+    <p class="cap">可选功能，默认关闭：只有把「结果去向」改成「先草稿」时才出现。记忆标记永远直接生效，不进这里。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">待确认记忆</div><button class="act" id="adoptAll">全采纳</button></div>
+      <div class="body">
+        <div class="sec">待确认<span class="hint" id="draftCount">3 条</span></div>
+        <div class="card" id="drafts">
+          <div class="draft">
+            <div class="h"><b>12-19 线上聊天</b><span class="chip warn">草稿</span></div>
+            <p>她加班到很晚，你陪她聊到十一点；说好周六一起去看家具展。</p>
+            <div class="acts"><button class="pri">采纳</button><button>改写</button><button class="ghost">忽略</button></div>
+          </div>
+          <div class="draft">
+            <div class="h"><b>12-18 恋恋</b><span class="chip warn">草稿</span></div>
+            <p>她提到最近睡眠不好，你答应每天提醒她早点休息。</p>
+            <div class="acts"><button class="pri">采纳</button><button>改写</button><button class="ghost">忽略</button></div>
+          </div>
+          <div class="draft">
+            <div class="h"><b>12-16 群聊</b><span class="chip warn">草稿</span></div>
+            <p>你们和张三约好周末露营，集合时间还没定。</p>
+            <div class="acts"><button class="pri">采纳</button><button>改写</button><button class="ghost">忽略</button></div>
+          </div>
+        </div>
+        <div class="note">草稿只接收「定期纪要」；角色自报的记忆标记直接生效，可在档案「最近写入」里 24 小时内撤销。草稿超过 7 天未处理会自动归档（不注入、不删除）；切回「系统自动」不会自动采纳旧草稿。</div>
+        <div class="foot"><button>查看已忽略</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S5 记忆条目编辑 -->
+  <div class="col">
+    <h2>S5 · 条目编辑（手动记忆优先）</h2>
+    <p class="cap">手写条目带「手动」标记：不参与压缩、不被自动摘要覆盖，冲突时自动条目让位并标注被取代。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">关于用户</div><button class="act">＋</button></div>
+      <div class="body">
+        <div class="tabs"><button class="on">全部 32</button><button>手动 8</button><button>已取代 3</button></div>
+
+        <div class="card" style="margin-top:12px">
+          <div class="item">
+            <div class="t">她在准备考研<span class="date">12-10</span></div>
+            <p>目标院校是本地那所，压力主要来自家里。不要主动追问成绩。</p>
+            <div class="meta"><span class="chip">手动</span><span class="chip gray">高优先</span></div>
+          </div>
+          <div class="item">
+            <div class="t">她不喜欢下雨天<span class="date">11-02</span></div>
+            <p>下雨会心情差，喜欢在家煮面。</p>
+            <div class="meta"><span class="chip gray">来自纪要</span></div>
+          </div>
+          <div class="item" style="opacity:.55">
+            <div class="t">她住在城西<span class="date">10-21</span></div>
+            <p>已被 12-18 的「搬到城东」取代，不再注入提示词。</p>
+            <div class="meta"><span class="chip gray">已取代</span><span class="chip gray">可恢复</span></div>
+          </div>
+        </div>
+
+        <div class="sec">注入预览<span class="hint">这一条会以什么形式进提示词</span></div>
+        <div class="card pad" style="font-size:11.5px;line-height:1.85;color:var(--ink2)">
+          【你记得的事 · 关于用户】<br>
+          - [2026-12-10] 她在准备考研，目标院校是本地那所（手动确认）<br>
+          - [2026-11-02] 她不喜欢下雨天，喜欢在家煮面（来自纪要）
+        </div>
+        <div class="note">删除只是从注入与列表移除，原始对话仍可在会话里回看。</div>
+        <div class="foot"><button class="pri">保存</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S6 全局默认与角色覆盖 -->
+  <div class="col">
+    <h2>S6 · 全局默认 → 角色覆盖</h2>
+    <p class="cap">三层继承：全局默认 → 此角色覆盖 → 单会话临时。覆盖项高亮，未覆盖的标「继承」且可一键恢复。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">记忆设置 · 林夏</div><button class="act">保存</button></div>
+      <div class="body">
+        <div class="tabs" id="scopeTabs">
+          <button class="on" data-p="g">全局默认</button>
+          <button data-p="r">此角色（林夏）</button>
+        </div>
+
+        <div id="paneG">
+          <div class="sec">默认模式<span class="hint">影响所有未覆盖的角色</span></div>
+          <div class="card">
+            <div class="row"><div class="tx"><b>系统自动总结</b><span>每 10 条消息 · 四点模板（角色 × 用户）</span></div><span class="chip gray">全局</span></div>
+            <div class="row"><div class="tx"><b>用户档案共享</b><span>关闭 · 各角色独立认识你</span></div><button class="switch" aria-label="用户档案共享"></button></div>
+          </div>
+
+          <div class="sec">默认规则</div>
+          <div class="card">
+            <div class="row"><div class="tx"><b>每 10 条消息</b><span>约 5 轮</span></div><div class="v">已开</div></div>
+            <div class="row"><div class="tx"><b>会话结束补一条</b><span>离开应用 / 切换角色</span></div><div class="v">已开</div></div>
+            <div class="row"><div class="tx"><b>关键词</b><span>未设置</span></div><div class="v">›</div></div>
+          </div>
+          <div class="note">改这里只影响「继承」的角色；已覆盖的角色保持自己的设置。模式与规则都不删除任何已有记忆。</div>
+        </div>
+
+        <div id="paneR" style="display:none">
+          <div class="sec">继承状态<span class="hint">2 项已覆盖</span></div>
+          <div class="card">
+            <div class="row">
+              <div class="tx"><b>总结模式</b><span>用户主导 · 覆盖全局「系统自动」</span></div>
+              <button class="linkbtn">恢复继承</button>
+            </div>
+            <div class="row">
+              <div class="tx"><b>每 N 条消息</b><span>8 条 · 覆盖全局「10 条」</span></div>
+              <button class="linkbtn">恢复继承</button>
+            </div>
+            <div class="row"><div class="tx"><b>关键词</b><span>继承全局（未设置）</span></div><span class="chip gray">继承</span></div>
+            <div class="row"><div class="tx"><b>总结重点</b><span>继承全局（空）</span></div><span class="chip gray">继承</span></div>
+          </div>
+
+          <div class="sec">此角色的记忆概况</div>
+          <div class="card">
+            <div class="row"><div class="tx"><b>32 条记忆 · 6 条待总结</b><span>最近总结 12-19 22:10</span></div><div class="v">›</div></div>
+            <div class="row"><div class="tx"><b>3 条草稿待确认</b><span>用户主导模式下不会自动生效</span></div><div class="v">›</div></div>
+          </div>
+          <div class="note">恢复继承只改配置，不删记忆；切回全局默认后，下一条纪要按照全局规则生成。</div>
+        </div>
+
+        <div class="foot"><button class="pri">保存</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S7 总结指令编辑 -->
+  <div class="col">
+    <h2>S7 · 总结指令编辑（用户主导）</h2>
+    <p class="cap">用户自己写「怎么总结」：变量插入、结构、字数、试跑预览；系统四条硬约束始终追加，不可关闭。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">总结指令</div><button class="act">保存</button></div>
+      <div class="body">
+        <div class="sec">指令来源<span class="hint">此角色覆盖全局</span></div>
+        <div class="card">
+          <div class="row"><div class="tx"><b>自定义指令</b><span>已启用 · 上次修改 12-20</span></div><span class="chip">使用中</span></div>
+          <div class="row"><div class="tx"><b>系统四点模板</b><span>发生了什么 / 用户信息 / 关系变化 / 约定</span></div><button class="linkbtn" id="useDefault">使用默认</button></div>
+        </div>
+
+        <div class="sec">插入变量<span class="hint">点一下加到光标处</span></div>
+        <div class="card pad" style="display:flex;flex-wrap:wrap;gap:6px">
+          <button class="varbtn" data-v="{角色名}">{角色名}</button>
+          <button class="varbtn" data-v="{用户称呼}">{用户称呼}</button>
+          <button class="varbtn" data-v="{场景}">{场景}</button>
+          <button class="varbtn" data-v="{时间范围}">{时间范围}</button>
+          <button class="varbtn" data-v="{对话记录}">{对话记录}</button>
+        </div>
+
+        <div class="sec">指令正文<span class="hint" id="insCount">0 / 800</span></div>
+        <textarea class="ta" id="insText">只记「{角色名}」和用户之间发生的事。
+她主动说的事优先；工作相关单独一段；不记天气和寒暄。
+最多 300 字，直接输出正文。</textarea>
+
+        <div class="sec">输出结构与字数</div>
+        <div class="card">
+          <div class="row"><div class="tx"><b>结构</b><span>决定模型怎么分段</span></div>
+            <div class="segsm" id="structSeg"><button class="on">自由</button><button>四点</button><button>单段</button></div>
+          </div>
+          <div class="row"><div class="tx"><b>字数上限</b><span>超长会截断</span></div>
+            <div class="stepper" data-step="len"><button data-d="-1">−</button><span>300</span><button data-d="1">+</button></div>
+          </div>
+        </div>
+
+        <div class="sec">系统硬约束<span class="hint">始终追加，不可关闭</span></div>
+        <div class="card pad" style="font-size:11.5px;line-height:1.85;color:var(--ink2)">
+          1. 只依据给出的对话记录，不编造<br>
+          2. 不输出心理分析、建议、标题或前后缀<br>
+          3. 不超过设定字数<br>
+          4. 第三人信息只保留与两人关系相关的一句
+        </div>
+
+        <div class="sec">试跑预览<span class="hint">用最近 20 条 · 不入库</span></div>
+        <div class="card pad" id="tryOut" style="font-size:12px;line-height:1.8;color:var(--ink2)">点下方按钮，用当前指令生成一次预览。</div>
+
+        <div class="foot"><button class="pri" id="tryBtn">试跑一次</button></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S8 最近写入 -->
+  <div class="col">
+    <h2>S8 · 最近写入（24 小时可撤销）</h2>
+    <p class="cap">替代“事前草稿确认”：标记与纪要都直接生效，但写入留痕，24 小时内可一键撤销，不打断聊天。</p>
+    <div class="phone">
+      <div class="status"><span>9:41</span><span>5G 100%</span></div>
+      <div class="nav"><button class="back">←</button><div class="t">最近写入</div><button class="act" id="undoAll">全部撤销</button></div>
+      <div class="body">
+        <div class="sec">24 小时内<span class="hint" id="undoCount">4 条可撤销</span></div>
+        <div class="card" id="undoList">
+          <div class="item">
+            <div class="t">关于用户 · 考研<span class="date">12-20 22:14</span></div>
+            <p>她在准备考研，目标院校是本地那所；不要主动追问成绩。</p>
+            <div class="meta"><span class="chip">角色标记</span><button class="linkbtn">撤销</button></div>
+          </div>
+          <div class="item">
+            <div class="t">共同经历 · 看展约定<span class="date">12-19 23:02</span></div>
+            <p>说好周六一起去看家具展，时间还没定。</p>
+            <div class="meta"><span class="chip">角色标记</span><span class="chip gray">含未完成约定</span><button class="linkbtn">撤销</button></div>
+          </div>
+          <div class="item">
+            <div class="t">关系变化 · 称呼<span class="date">12-19 20:41</span></div>
+            <p>她开始叫你「阿野」，亲密度上升。</p>
+            <div class="meta"><span class="chip gray">自动纪要</span><button class="linkbtn">撤销</button></div>
+          </div>
+          <div class="item">
+            <div class="t">关于用户 · 睡眠<span class="date">12-18 09:12</span></div>
+            <p>最近睡眠不好，你答应每天提醒她早点休息。</p>
+            <div class="meta"><span class="chip">手动</span><button class="linkbtn">撤销</button></div>
+          </div>
+        </div>
+
+        <div class="sec">更早<span class="hint">已过撤销窗口</span></div>
+        <div class="card">
+          <div class="item">
+            <div class="t">共同经历 · 加班夜<span class="date">12-17 23:40</span></div>
+            <p>她加班到很晚，你陪她聊到十一点。</p>
+            <div class="meta"><span class="chip gray">角色标记</span><span class="chip gray">已过期</span></div>
+          </div>
+          <div class="item">
+            <div class="t">关于用户 · 不喜欢下雨<span class="date">12-16 18:20</span></div>
+            <p>下雨会心情差，喜欢在家煮面。</p>
+            <div class="meta"><span class="chip gray">自动纪要</span><span class="chip gray">已过期</span></div>
+          </div>
+        </div>
+
+        <div class="note">撤销只移除这一条记忆，不影响原始对话；过期记录仍可在对应分区里编辑或删除。聊天里高影响记忆只显示一行小字提示，不弹窗确认。</div>
+        <div class="foot"><button>回到记忆档案</button></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  /* 模式切换：只改文案与选中态，演示用 */
+  (function () {
+    const modes = document.getElementById('modes');
+    const now = document.getElementById('modeNow');
+    const note = document.getElementById('modeNote');
+    const map = {
+      a: { t: '当前：系统自动', n: '系统会按下方规则自动总结，并解析角色自报的记忆标记。' },
+      b: { t: '当前：用户主导', n: '只注入你写的记忆；系统生成的纪要会进「待确认」，需你采纳后才生效。' },
+      c: { t: '当前：关闭总结', n: '关闭总结 ≠ 清空记忆：已有内容继续保留，只是不再自动新增。' }
+    };
+    modes.addEventListener('click', function (e) {
+      const card = e.target.closest('.mode');
+      if (!card) return;
+      modes.querySelectorAll('.mode').forEach(m => m.classList.remove('on'));
+      card.classList.add('on');
+      const k = card.dataset.mode;
+      now.textContent = map[k].t;
+      note.textContent = map[k].n;
+    });
+  })();
+
+  /* 开关 */
+  document.addEventListener('click', function (e) {
+    const sw = e.target.closest('.switch');
+    if (sw) sw.classList.toggle('on');
+  });
+
+  /* 步进器 */
+  document.querySelectorAll('.stepper').forEach(function (st) {
+    st.addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const span = st.querySelector('span');
+      let v = parseInt(span.textContent, 10) || 0;
+      v = Math.max(1, Math.min(200, v + parseInt(b.dataset.d, 10)));
+      span.textContent = v;
+    });
+  });
+
+  /* 关键词增删 */
+  (function () {
+    const tags = document.getElementById('tags');
+    const input = document.getElementById('tagInput');
+    const add = document.getElementById('tagAdd');
+    function bind(tag) {
+      const btn = tag.querySelector('button');
+      if (btn) btn.onclick = function () { tag.remove(); };
+    }
+    tags.querySelectorAll('.tag').forEach(bind);
+    function push() {
+      const v = (input.value || '').trim();
+      if (!v) return;
+      const tag = document.createElement('span');
+      tag.className = 'tag';
+      tag.innerHTML = v.slice(0, 8) + '<button>×</button>';
+      bind(tag);
+      tags.appendChild(tag);
+      input.value = '';
+    }
+    add.onclick = push;
+    input.onkeydown = function (e) { if (e.key === 'Enter') push(); };
+  })();
+
+  /* 草稿：采纳 / 忽略 */
+  (function () {
+    const wrap = document.getElementById('drafts');
+    const count = document.getElementById('draftCount');
+    function refresh() {
+      const n = wrap.querySelectorAll('.draft').length;
+      count.textContent = n + ' 条';
+      if (!n) {
+        wrap.innerHTML = '<div class="empty">没有待确认的记忆<br><span style="color:var(--ink3)">系统会在达到阈值后生成草稿</span></div>';
+      }
+    }
+    wrap.addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      const card = b.closest('.draft');
+      if (!card) return;
+      const label = b.textContent.trim();
+      if (label === '采纳' || label === '忽略') {
+        card.remove();
+        refresh();
+      } else if (label === '改写') {
+        b.textContent = '已进入编辑';
+        b.disabled = true;
+      }
+    });
+    document.getElementById('adoptAll').onclick = function () {
+      wrap.querySelectorAll('.draft').forEach(d => d.remove());
+      refresh();
+    };
+  })();
+  /* 多角色：批量管理条 */
+  (function () {
+    const btn = document.getElementById('batchToggle');
+    const bar = document.getElementById('batchbar');
+    if (!btn || !bar) return;
+    btn.onclick = function () {
+      bar.style.display = bar.style.display === 'none' ? 'block' : 'none';
+    };
+  })();
+
+  /* 全局默认 / 此角色 切换 */
+  (function () {
+    const tabs = document.getElementById('scopeTabs');
+    if (!tabs) return;
+    tabs.addEventListener('click', function (e) {
+      const b = e.target.closest('button');
+      if (!b) return;
+      tabs.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+      b.classList.add('on');
+      document.getElementById('paneG').style.display = b.dataset.p === 'g' ? 'block' : 'none';
+      document.getElementById('paneR').style.display = b.dataset.p === 'r' ? 'block' : 'none';
+    });
+  })();
+
+  /* 恢复继承（仅 S6 的覆盖列表） */
+  document.querySelectorAll('#paneR .linkbtn').forEach(function (btn) {
+    btn.onclick = function () {
+      const row = btn.closest('.row');
+      const span = row.querySelector('.tx span');
+      span.textContent = '继承全局';
+      const chip = document.createElement('span');
+      chip.className = 'chip gray';
+      chip.textContent = '继承';
+      btn.replaceWith(chip);
+    };
+  });
+  /* 总结指令编辑：变量插入 / 字数 / 结构 / 试跑 */
+  (function () {
+    const ta = document.getElementById('insText');
+    if (!ta) return;
+    const count = document.getElementById('insCount');
+    function upd() { count.textContent = ta.value.length + ' / 800'; }
+    upd();
+    ta.oninput = upd;
+
+    document.querySelectorAll('.varbtn').forEach(function (b) {
+      b.onclick = function () {
+        const v = b.dataset.v;
+        const s = ta.selectionStart || 0;
+        const e = ta.selectionEnd || 0;
+        ta.value = ta.value.slice(0, s) + v + ta.value.slice(e);
+        ta.focus();
+        ta.selectionStart = ta.selectionEnd = s + v.length;
+        upd();
+      };
+    });
+
+    const seg = document.getElementById('structSeg');
+    if (seg) {
+      seg.addEventListener('click', function (e) {
+        const b = e.target.closest('button');
+        if (!b) return;
+        seg.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+      });
+    }
+
+    const useDefault = document.getElementById('useDefault');
+    if (useDefault) {
+      useDefault.onclick = function () {
+        ta.value = '请为「{角色名}」写一条长期记忆，只写与用户之间发生的事，按四点输出：发生了什么、用户信息、关系与情绪变化、约定与未完成。不超过 400 字，只输出正文。';
+        upd();
+      };
+    }
+
+    const tryBtn = document.getElementById('tryBtn');
+    if (tryBtn) {
+      tryBtn.onclick = function () {
+        document.getElementById('tryOut').innerHTML =
+          '<b style="font-size:12.5px">12-19 线上聊天 · 试跑结果（未入库）</b><br>'
+          + '她加班到很晚，心情低落；你陪她聊到十一点，并答应周六一起去看家具展。<br>'
+          + '用户信息：最近在赶项目，周六有空。<br>'
+          + '关系变化：她主动说了「有你真好」。<br>'
+          + '约定与未完成：周六看展（时间未定）。';
+      };
+    }
+  })();
+  /* 最近写入：撤销 */
+  (function () {
+    const list = document.getElementById('undoList');
+    const count = document.getElementById('undoCount');
+    if (!list || !count) return;
+    function refresh() {
+      const n = list.querySelectorAll('.item').length;
+      count.textContent = n + ' 条可撤销';
+      if (!n) list.innerHTML = '<div class="empty">24 小时内没有可撤销的写入</div>';
+    }
+    list.addEventListener('click', function (e) {
+      const b = e.target.closest('.linkbtn');
+      if (!b) return;
+      const item = b.closest('.item');
+      if (item) { item.remove(); refresh(); }
+    });
+    const all = document.getElementById('undoAll');
+    if (all) {
+      all.onclick = function () {
+        list.querySelectorAll('.item').forEach(function (it) { it.remove(); });
+        refresh();
+      };
+    }
+  })();
+</script>
+</body>
+</html>

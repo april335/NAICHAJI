@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-beautify="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绵绵机 · 语音 / 通话 / 免费模型 UI 稿</title>
+<link rel="stylesheet" href="../app/css/app.css">
+<style>
+  *{box-sizing:border-box}
+  body{display:block;min-height:0;margin:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2731}
+  header.top{max-width:1520px;margin:0 auto;padding:26px 32px 14px}
+  header.top h1{margin:0 0 6px;font-size:23px;letter-spacing:.2px}
+  header.top p{margin:0;color:#5b6674;font-size:13.5px;line-height:1.7}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chiprow span{font-size:12px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #d9e0e8;color:#3d4856}
+  .chiprow span b{color:#0b8f4e}
+  .note{max-width:1520px;margin:0 auto 18px;padding:12px 18px;background:#fff8ec;border:1px solid #f0d7a8;border-radius:14px;font-size:12.5px;line-height:1.7;color:#7a5620}
+  .note b{color:#9a5c14}
+  .gallery{max-width:1520px;margin:0 auto;padding:0 32px 70px;display:flex;flex-direction:column;gap:26px}
+  .row{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+  .card{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .card .lab{font-size:13px;font-weight:600;color:#3d4856;display:flex;align-items:center;gap:7px}
+  .card .lab i{width:7px;height:7px;border-radius:50%;background:#07c160;display:inline-block}
+  .card .desc{font-size:12px;color:#677280;line-height:1.6;max-width:391px;text-align:center}
+  .device{width:391px;height:760px;max-height:none;padding:10px;border-radius:52px}
+  .screen{border-radius:42px}
+  .statusbar{height:40px;font-size:12px}
+  .view{position:absolute;left:0;right:0;top:40px;bottom:0}
+  .nav{height:46px}
+  .nav .title{height:46px;line-height:46px}
+
+  /* ===== 聊天语音气泡 ===== */
+  .vline{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+  .vline.me{flex-direction:row-reverse}
+  .av{width:36px;height:36px;border-radius:8px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff}
+  .av.a{background:linear-gradient(135deg,#8ea9c9,#5d7fa8)}
+  .av.u{background:linear-gradient(135deg,#8fd9a6,#49b876)}
+  .vbub{max-width:252px;padding:9px 12px;border-radius:14px;background:#fff;font-size:14px;line-height:1.5;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+  .vline .vbub{border-top-left-radius:6px}
+  .vline.me .vbub{background:var(--bubble-me,#95ec69);border-top-right-radius:6px;border-top-left-radius:14px}
+  .vrow{display:flex;align-items:center;gap:9px;min-width:172px}
+  .vplay{width:28px;height:28px;border-radius:50%;flex:none;background:rgba(47,111,219,.10);color:#2f6fdb;display:flex;align-items:center;justify-content:center}
+  .vline.me .vplay{background:rgba(255,255,255,.62);color:#2b7a45}
+  .vwav{display:flex;align-items:center;gap:2px;height:20px;flex:1}
+  .vwav i{display:block;width:2.5px;border-radius:2px;background:#8fb0d8}
+  .vline.me .vwav i{background:#4d9e63}
+  .vwav.speaking i{animation:wave 1.1s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:scaleY(.45)}50%{transform:scaleY(1)}}
+  .vdur{font-size:11.5px;color:#6d7784;flex:none}
+  .vtrans{margin-top:7px;padding-top:6px;border-top:1px dashed rgba(90,110,130,.22);font-size:12.5px;color:#38414c;line-height:1.5}
+  .vline.me .vtrans{color:#245536;border-top-color:rgba(40,110,60,.22)}
+  .tone{margin-left:auto;display:inline-flex;align-items:center;gap:4px;margin-top:6px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:600;letter-spacing:.01em}
+  .tone.excited{background:#fff0e8;color:#c9522a}
+  .tone.gentle{background:#e9f5ee;color:#258456}
+  .tone.hesitant{background:#eef1fa;color:#4a62a8}
+  .tone .dot{width:5px;height:5px;border-radius:50%;background:currentColor}
+  .vsrc{font-size:10.5px;color:#9aa1a9;margin-top:4px}
+  .sys-tip{align-self:center;background:rgba(90,105,125,.12);color:#66717e;font-size:11px;padding:4px 10px;border-radius:10px;margin:2px 0 12px}
+
+  /* ===== 输入栏语音按钮 ===== */
+  .inputbar{padding:7px 9px;gap:7px;align-items:center}
+  .ib-btn{width:36px;height:36px;border:0;border-radius:10px;background:#fff;color:#46525f;display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer}
+  .ib-btn.mic{background:#eaf6ee;color:#0b8f4e}
+  .inputbar textarea{height:36px;padding:7px 10px;font-size:13.5px}
+  .saybtn{flex:none;border:1px solid rgba(47,111,219,.28);background:#eef4fd;color:#2f6fdb;border-radius:12px;padding:7px 10px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}
+  .send{padding:7px 12px;font-size:12.5px}
+
+  /* ===== 录音浮层 ===== */
+  .recbar{position:absolute;left:10px;right:10px;bottom:8px;background:rgba(32,40,50,.94);border-radius:18px;padding:13px 14px;color:#fff;box-shadow:0 10px 28px rgba(0,0,0,.24)}
+  .rec-top{display:flex;align-items:center;gap:10px}
+  .rec-dot{width:8px;height:8px;border-radius:50%;background:#e64340;animation:blink 1s infinite}
+  @keyframes blink{50%{opacity:.25}}
+  .rec-t{font-size:13px;font-weight:600}
+  .rec-timer{margin-left:auto;font-size:15px;font-variant-numeric:tabular-nums;font-weight:600}
+  .rec-wave{display:flex;align-items:center;justify-content:center;gap:3px;height:40px;margin:10px 0 8px}
+  .rec-wave i{width:3px;border-radius:2px;background:linear-gradient(180deg,#95ec69,#07c160);animation:wave .9s ease-in-out infinite}
+  .rec-tips{display:flex;justify-content:space-between;font-size:11px;color:#b8c2cd}
+  .rec-tips b{color:#ffb4ae;font-weight:600}
+  .rec-cancel{position:absolute;left:50%;transform:translateX(-50%);bottom:118px;background:rgba(230,67,64,.92);color:#fff;font-size:12px;font-weight:600;padding:7px 14px;border-radius:999px;white-space:nowrap}
+
+  /* ===== 通话态（深色沉浸） ===== */
+  .callview{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(165deg,#1e2834 0%,#28384a 45%,#16202b 100%);color:#fff}
+  .callhd{padding:46px 22px 0;display:flex;flex-direction:column;align-items:center;gap:6px}
+  .callhd .cn{font-size:19px;font-weight:600}
+  .callhd .cs{font-size:12px;color:#aab8c8}
+  .call-av{width:86px;height:86px;border-radius:50%;margin:16px 0 6px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:600;color:#fff;background:linear-gradient(135deg,#8ea9c9,#5d7fa8);box-shadow:0 0 0 8px rgba(255,255,255,.06),0 0 0 18px rgba(255,255,255,.03)}
+  .call-sub{margin:6px 18px 0;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.08);font-size:12.5px;line-height:1.6;color:#e3ecf5;min-height:62px}
+  .call-sub .tag{font-size:10px;color:#95ec69;margin-bottom:4px;display:block;letter-spacing:.04em}
+  .call-ops{margin-top:auto;display:flex;justify-content:center;gap:26px;padding:0 20px 6px}
+  .cop{display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:transparent;color:#e6edf5;cursor:pointer;font-family:inherit;font-size:11px}
+  .cop i{width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.13);display:flex;align-items:center;justify-content:center}
+  .cop.on i{background:rgba(7,193,96,.28);color:#95ec69}
+  .cop.hang i{background:#e64340}
+  .call-talk{margin:14px 18px 18px;display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.13);border-radius:18px;padding:10px 14px}
+  .call-talk .mic{width:38px;height:38px;border-radius:50%;background:#07c160;display:flex;align-items:center;justify-content:center;flex:none}
+  .call-talk .tt{font-size:12.5px;line-height:1.5}
+  .call-talk .tt b{display:block;font-size:13.5px;margin-bottom:2px}
+  .call-talk .tt span{color:#aebcca;font-size:11px}
+  .call-talk .cw{display:flex;gap:2px;align-items:center;margin-left:auto;height:18px}
+  .call-talk .cw i{width:2.5px;background:#95ec69;border-radius:2px}
+
+  /* ===== 视频通话 ===== */
+  .vidstage{position:absolute;inset:0;display:flex;flex-direction:column;color:#fff;background:linear-gradient(155deg,#263544 0%,#3b5269 55%,#223240 100%);overflow:hidden}
+  .vid-bg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding-bottom:40px}
+  .vid-av{width:100px;height:100px;border-radius:50%;background:linear-gradient(135deg,#8ea9c9,#5d7fa8);display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:600;box-shadow:0 0 0 10px rgba(255,255,255,.06)}
+  .vid-name{font-size:16px;font-weight:600}
+  .vid-pip{position:absolute;right:14px;top:86px;width:104px;height:148px;border-radius:14px;background:linear-gradient(160deg,#5a6f82,#384a5b);border:2px solid rgba(255,255,255,.28);overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:#d4e0ec;font-size:11px;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+  .vid-pip .mini-av{width:34px;height:34px;border-radius:50%;background:#49b876;display:flex;align-items:center;justify-content:center;font-weight:600;color:#fff}
+  .priv{position:absolute;top:44px;left:14px;right:14px;display:flex;align-items:center;gap:6px;background:rgba(0,0,0,.32);border-radius:10px;padding:7px 10px;font-size:11px;color:#dce7f2}
+  .priv b{color:#95ec69}
+  .vid-send{margin:0 18px 12px;display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);border-radius:13px;padding:10px 12px;font-size:11.5px;color:#e2ecf5;line-height:1.5}
+  .vid-send button{margin-left:auto;flex:none;border:0;border-radius:9px;background:#07c160;color:#fff;font-size:11px;font-weight:600;padding:6px 10px;font-family:inherit;cursor:pointer}
+  .vidstage .call-ops{padding:0 20px 22px}
+
+  /* ===== 来电 ===== */
+  .incoming{position:absolute;inset:0;background:linear-gradient(170deg,#263445,#1b2632);color:#fff;display:flex;flex-direction:column;align-items:center;padding-top:60px}
+  .incoming .ring{width:112px;height:112px;border-radius:50%;background:linear-gradient(135deg,#8ea9c9,#5d7fa8);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:600;box-shadow:0 0 0 12px rgba(255,255,255,.06),0 0 0 26px rgba(255,255,255,.03);animation:pulse 2.4s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 18px rgba(255,255,255,.09),0 0 0 36px rgba(255,255,255,.04)}}
+  .incoming h3{margin:26px 0 4px;font-size:21px}
+  .incoming p{margin:0;font-size:12.5px;color:#a9b8c8}
+  .incoming .quote{margin:26px 22px;padding:14px;background:rgba(255,255,255,.08);border-radius:14px;font-size:13px;line-height:1.6;color:#e5eef7}
+  .incoming .btnrow{margin-top:auto;margin-bottom:42px;display:flex;gap:48px}
+  .incoming .ib{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;color:#e6edf5;font-family:inherit;font-size:11.5px;cursor:pointer}
+  .incoming .ib i{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .ib.acc i{background:#07c160}
+  .ib.rej i{background:#e64340}
+  .incoming .foot{font-size:10.5px;color:#8b9aac;padding-bottom:14px}
+
+  /* ===== 设置 / 模型 / 通话记录 ===== */
+  .body{overflow-y:auto}
+  .grp-t{padding:10px 14px 6px;font-size:11.5px;color:#8a94a0;font-weight:600}
+  .kv{padding:10px 14px;min-height:50px;align-items:center}
+  .kv .k{flex:1}
+  .kv .k b{display:block;font-size:13.5px;font-weight:600;color:var(--ink)}
+  .kv .k span{display:block;font-size:11px;color:#8b95a1;margin-top:3px;line-height:1.45}
+  .sw{width:42px;height:24px;border-radius:14px;background:#d8dee4;position:relative;flex:none;cursor:pointer;transition:.18s}
+  .sw::after{content:"";position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.16);transition:.18s}
+  .sw.on{background:#07c160}
+  .sw.on::after{left:20px}
+  .badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;margin-left:5px;vertical-align:middle}
+  .badge.free{background:#e7f6ed;color:#168a50}
+  .badge.local{background:#eaf0fb;color:#3d68b8}
+  .badge.off{background:#f0f2f4;color:#8a94a0}
+  .model-row{padding:11px 14px;border-bottom:1px solid #f0f2f4;background:#fff}
+  .model-row .mh{display:flex;align-items:center;gap:6px;font-size:12px;color:#8b95a1;margin-bottom:5px}
+  .model-row .mh b{color:#38414c;font-size:13px}
+  .model-row select{width:100%;border:1px solid #dce2e8;border-radius:9px;background:#fff;padding:7px 9px;font-size:12.5px;color:#26303b;font-family:inherit}
+  .model-row .alt{margin-top:6px;font-size:11px;color:#8b95a1}
+  .call-log{padding:12px 14px;border-bottom:1px solid #f0f2f4;background:#fff;display:flex;gap:10px;align-items:flex-start}
+  .call-log .ci{width:34px;height:34px;border-radius:50%;background:#eaf6ee;color:#0b8f4e;display:flex;align-items:center;justify-content:center;flex:none}
+  .call-log .cm{flex:1;min-width:0}
+  .call-log .ct{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:600;color:#26303b}
+  .call-log .ct em{font-style:normal;font-size:10.5px;font-weight:500;color:#8b95a1;margin-left:auto}
+  .call-log .cs{font-size:11.5px;color:#7b8591;margin-top:4px;line-height:1.55}
+  .call-log .sp{display:inline-block;font-size:10px;padding:1px 6px;border-radius:5px;background:#eef1f5;color:#6f7b89;margin-top:5px}
+
+  /* ===== 风格对齐：暖墨白心（彩边白心 · 胶囊 · 暖墨灰开关，与 app.css 默认主题一致） ===== */
+  :root{--ol:#63717E;--ol-ink:#485561;--ol-ring:rgba(99,113,126,.28);--ol-surface:#fff}
+  .chiprow span{border-radius:999px!important;border:1px solid var(--ol)!important;color:var(--ol-ink)!important}
+  .chiprow span b{color:var(--ol-ink)!important}
+  .note{max-width:none!important;background:var(--ol-surface)!important;border:2px solid var(--ol)!important;box-shadow:0 0 0 3px var(--ol-ring)!important;border-radius:14px;color:var(--ol-ink)!important}
+  .note b{color:var(--ol-ink)!important}
+  .tone{border-radius:999px!important;background:var(--ol-surface)!important;border:1px solid var(--ol)!important;color:var(--ol-ink)!important;padding:2px 8px!important;font-weight:500!important}
+  .tone.excited{border-color:var(--amber,#b8801f)!important;color:var(--amber,#b8801f)!important}
+  .tone.hesitant{border-color:var(--blue)!important;color:var(--blue)!important}
+  .ib-btn.mic{background:var(--ol-surface)!important;border:1px solid var(--ol)!important;color:var(--ol-ink)!important;border-radius:999px!important}
+  .saybtn{background:var(--ol-surface)!important;border:2px solid var(--ol)!important;color:var(--ol-ink)!important;box-shadow:0 0 0 3px var(--ol-ring)!important;border-radius:999px!important}
+  .send{background:var(--ol)!important;color:#fff!important;border-radius:999px!important}
+  .sw.on{background:var(--ol)!important}
+  .badge{border-radius:999px!important;background:var(--ol-surface)!important;border:1px solid var(--ol)!important;color:var(--ol-ink)!important;font-weight:500!important;padding:2px 8px!important}
+  .badge.off{border-color:#d9dee3!important;color:var(--ink-3)!important}
+  .grp-t{color:var(--ink-2)!important}
+  .model-row,.call-log{background:var(--card);border-bottom-color:var(--line)}
+  .model-row .mh{color:var(--ink-3)}
+  .model-row .mh b{color:var(--ink)}
+  .model-row select{border-color:var(--ui-border,#dfe3e7);color:var(--ink)}
+  .model-row .alt{color:var(--ink-3)}
+  .call-log .ci{background:var(--ol-surface);border:1px solid var(--ol);color:var(--ol-ink)}
+  .call-log .ct{color:var(--ink)}
+  .call-log .ct em,.call-log .cs{color:var(--ink-3)}
+  .call-log .sp{border-radius:999px;border:1px solid var(--ol);background:var(--ol-surface);color:var(--ol-ink)}
+  .rec-wave i{background:linear-gradient(180deg,#9ee3b8,#07c160)}
+  .callview{background:#1e252c}
+  .vidstage,.incoming{background:#232b33}
+  .call-sub .tag,.priv b,.call-talk .cw i{color:var(--green)}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>绵绵机 · 语音消息 / 语气识别 / 语音·视频通话 UI</h1>
+  <p>严格沿用现有聊天页与设置页视觉体系（微信绿 + 圆角气泡 + 分组列表），新增能力全部以「用户可见、可关闭」的方式嵌入，未改动既有消息链路。</p>
+  <div class="chiprow">
+    <span><b>零 Key 默认档</b>：speechSynthesis + 声学语气</span>
+    <span><b>免费增强</b>：SenseVoiceSmall / Gemini Live 免费档</span>
+    <span><b>权限分离</b>：设备授权 ≠ 角色主动来电</span>
+    <span><b>隐私</b>：视频本地预览，画面不上传</span>
+  </div>
+</header>
+<div class="note"><b>设计说明：</b>所有语音气泡仍走 <code>VP.msgModel</code>（撤回/编辑/引用/回复长度豁免一致）；语气标签仅注入当轮 Prompt，不写入长期记忆；通话为半双工沉浸态，无真实对端 WebRTC。</div>
+
+<div class="gallery">
+  <div class="row">
+    <!-- 1. 聊天页 · 语音消息与语气 -->
+    <div class="card">
+      <div class="lab"><i></i>① 聊天页 · 语音消息 + 语气标签</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>16:58</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">‹</button><h2 class="title">林澄</h2><button class="ib-btn" title="语音通话" style="position:absolute;right:80px;top:5px;width:36px;height:36px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </button><button class="ib-btn" title="视频通话" style="position:absolute;right:42px;top:5px;width:36px;height:36px">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+          </button><button class="ib-btn" style="position:absolute;right:6px;top:5px;width:36px;height:36px">···</button></div>
+          <div class="chat-body">
+            <div class="day">今天 16:56</div>
+            <div class="sys-tip">语气线索仅用于本轮理解，不写入长期记忆</div>
+            <div class="vline">
+              <div class="av a">澄</div>
+              <div>
+                <div class="vbub">
+                  <div class="vrow">
+                    <div class="vplay">▶</div>
+                    <div class="vwav"><i style="height:7px"></i><i style="height:13px"></i><i style="height:18px"></i><i style="height:9px"></i><i style="height:15px"></i><i style="height:20px"></i><i style="height:11px"></i><i style="height:8px"></i><i style="height:16px"></i><i style="height:12px"></i><i style="height:6px"></i></div>
+                    <span class="vdur">6″</span>
+                  </div>
+                  <div class="vtrans">「今天过得怎么样？我煮了点茶，想听你说说。」</div>
+                  <div class="tone gentle"><span class="dot"></span>温柔 · 平静</div>
+                </div>
+                <div class="vsrc">声线：晓悦（qwen3-tts-flash）</div>
+              </div>
+            </div>
+            <div class="vline me">
+              <div class="av u">我</div>
+              <div>
+                <div class="vbub">
+                  <div class="vrow">
+                    <div class="vplay">▶</div>
+                    <div class="vwav"><i style="height:9px"></i><i style="height:17px"></i><i style="height:22px"></i><i style="height:14px"></i><i style="height:19px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:7px"></i><i style="height:14px"></i></div>
+                    <span class="vdur">9″</span>
+                  </div>
+                  <div class="vtrans">「别提了，今天差点没赶上末班地铁，还好跑到了。」</div>
+                  <div class="tone excited"><span class="dot"></span>激动 · 急促</div>
+                </div>
+                <div class="vsrc" style="text-align:right">转写：SenseVoiceSmall · 声学+LLM 判读</div>
+              </div>
+            </div>
+            <div class="vline">
+              <div class="av a">澄</div>
+              <div>
+                <div class="vbub">「跑着赶车还惦记着回来跟我讲，辛苦了。先坐下喝口热的吧。」</div>
+              </div>
+            </div>
+          </div>
+          <div class="inputbar">
+            <button class="ib-btn mic" title="按住说话"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
+            <textarea placeholder="发消息…"></textarea>
+            <button class="saybtn">让 AI 先说</button>
+            <button class="ib-btn">☺</button>
+            <button class="send">发送</button>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">输入框左侧新增按住说话；语音气泡显示波形、时长、转写文本与语气标签，角色语音标注声线来源。</div>
+    </div>
+
+    <!-- 2. 按住说话 / 录音中 -->
+    <div class="card">
+      <div class="lab"><i></i>② 按住说话 · 录音与语气采样中</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>16:58</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">‹</button><h2 class="title">林澄</h2></div>
+          <div class="chat-body">
+            <div class="day">今天 16:56</div>
+            <div class="vline">
+              <div class="av a">澄</div>
+              <div class="vbub">「今天过得怎么样？我煮了点茶，想听你说说。」</div>
+            </div>
+            <div class="sys-tip">本地实时采样音量 / 语速 / 停顿，不上传原始音频</div>
+          </div>
+          <div class="inputbar" style="opacity:.45">
+            <button class="ib-btn mic">🎙</button><textarea>发消息…</textarea><button class="ib-btn">☺</button>
+          </div>
+          <div class="rec-cancel">↑ 上滑取消发送</div>
+          <div class="recbar">
+            <div class="rec-top"><span class="rec-dot"></span><span class="rec-t">正在录音 · 识别语气中</span><span class="rec-timer">00:07</span></div>
+            <div class="rec-wave">
+              <i style="height:10px;animation-delay:.05s"></i><i style="height:20px;animation-delay:.1s"></i><i style="height:34px;animation-delay:.15s"></i><i style="height:16px;animation-delay:.2s"></i><i style="height:28px;animation-delay:.25s"></i><i style="height:38px;animation-delay:.3s"></i><i style="height:22px;animation-delay:.35s"></i><i style="height:32px;animation-delay:.4s"></i><i style="height:14px;animation-delay:.45s"></i><i style="height:26px;animation-delay:.5s"></i><i style="height:18px;animation-delay:.55s"></i><i style="height:36px;animation-delay:.6s"></i><i style="height:12px;animation-delay:.65s"></i>
+            </div>
+            <div class="rec-tips"><span>松手发送 · 最长 60″</span><b>上滑取消</b></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">录音期间 Web Audio 本地采样声学线索；麦克风用完立即 <code>track.stop()</code> 释放，无 ASR 时提示手补文字。</div>
+    </div>
+
+    <!-- 3. 语音通话 -->
+    <div class="card">
+      <div class="lab"><i></i>③ 语音通话 · 半双工沉浸态</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar" style="color:#e8edf3"><span>16:59</span><span class="r">●●● ▰</span></div>
+        <div class="callview">
+          <div class="callhd">
+            <div class="cn">林澄</div>
+            <div class="cs">语音通话 · 00:42</div>
+          </div>
+          <div class="call-av">澄</div>
+          <div class="call-sub"><span class="tag">对方刚说 · 温柔</span>「嗯，我在听。你说的末班地铁，后来赶上了吗？」</div>
+          <div class="call-ops">
+            <button class="cop"><i>🔇</i>静音</button>
+            <button class="cop on"><i>🔊</i>扬声器</button>
+            <button class="cop"><i>▣</i>转视频</button>
+            <button class="cop hang"><i>✕</i>挂断</button>
+          </div>
+          <div class="call-talk">
+            <div class="mic">🎙</div>
+            <div class="tt"><b>按住说话</b><span>松手后转写并按人设回话</span></div>
+            <div class="cw"><i style="height:7px"></i><i style="height:14px"></i><i style="height:10px"></i><i style="height:17px"></i><i style="height:8px"></i></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">无真实对端：按住说话 → ASR+语气 → 主通讯两阶段链路落库 → 角色口语化回复并播报；挂断生成摘要写 <code>callLogs</code>。</div>
+    </div>
+
+    <!-- 4. 视频通话 -->
+    <div class="card">
+      <div class="lab"><i></i>④ 视频通话 · 本地预览不上传</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar" style="color:#e8edf3"><span>17:01</span><span class="r">●●● ▰</span></div>
+        <div class="vidstage">
+          <div class="priv">🔒 <span>画面仅本地预览，<b>默认不上传</b>，需主动点击才发送场景</span></div>
+          <div class="vid-bg"><div class="vid-av">澄</div><div class="vid-name">林澄 · 视频通话 01:18</div></div>
+          <div class="vid-pip"><div class="mini-av">我</div><span>本地画面</span></div>
+          <div class="vid-send">角色可基于文字与语气回应<span style="color:#9fb0c2">；截图需你确认</span><button>发送当前画面</button></div>
+          <div class="call-ops" style="padding-bottom:14px">
+            <button class="cop"><i>🔇</i>静音</button>
+            <button class="cop on"><i>▣</i>摄像头</button>
+            <button class="cop"><i>🎙</i>语音</button>
+            <button class="cop hang"><i>✕</i>挂断</button>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">本地 <code>&lt;video muted playsinline&gt;</code> 预览；只有用户主动点「发送当前画面」并确认，才把截图送进上下文。</div>
+    </div>
+  </div>
+
+  <div class="row">
+    <!-- 5. 角色主动来电 -->
+    <div class="card">
+      <div class="lab"><i></i>⑤ 角色主动来电（默认关闭）</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar" style="color:#e8edf3"><span>17:03</span><span class="r">●●● ▰</span></div>
+        <div class="incoming">
+          <div class="ring">澄</div>
+          <h3>林澄</h3>
+          <p>语音来电 · 角色主动发起</p>
+          <div class="quote">「刚泡好茶，忽然想听你声音，方便说两句吗？」</div>
+          <div class="btnrow">
+            <button class="ib rej"><i>✕</i>拒绝</button>
+            <button class="ib acc"><i>📞</i>接听</button>
+          </div>
+          <div class="foot">仅在「设备权限 → 角色自动来电」开启时出现 · 拒绝不写用户消息</div>
+        </div>
+      </div></div>
+      <div class="desc">角色主动来电默认关闭；来电开场白走主通讯结构化链路，拒绝与未接均记录到 <code>callLogs</code>。</div>
+    </div>
+
+    <!-- 6. 权限与免费模型 -->
+    <div class="card">
+      <div class="lab"><i></i>⑥ 设备权限 · 免费模型注册表</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>17:05</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">‹</button><h2 class="title">语音与权限</h2></div>
+          <div class="body">
+            <div class="grp-t">设备权限（逐项授权，随时可关）</div>
+            <div class="kv"><div class="k"><b>麦克风 <span class="badge free">已授权</span></b><span>仅录音/通话时调用，用完立即释放</span></div><div class="sw on"></div></div>
+            <div class="kv"><div class="k"><b>摄像头 <span class="badge off">未授权</span></b><span>仅视频通话开启，本地预览不上传</span></div><div class="sw"></div></div>
+            <div class="kv"><div class="k"><b>角色语音播报</b><span>角色回复自动播放语音，可静音</span></div><div class="sw on"></div></div>
+            <div class="kv"><div class="k"><b>角色主动来电</b><span>默认关；开启后角色可按人设主动来电</span></div><div class="sw"></div></div>
+            <div class="kv"><div class="k"><b>显示语气标签</b><span>在聊天页显示「平静 / 激动 / 犹豫」等</span></div><div class="sw on"></div></div>
+
+            <div class="grp-t">语音模型（主模型 + 备选，全部可零成本）</div>
+            <div class="model-row">
+              <div class="mh"><b>ASR 语音转写</b><span>主 → 备 → 浏览器 → 手补文字</span></div>
+              <select><option>浏览器 SpeechRecognition（零 Key）</option><option>SiliconFlow / SenseVoiceSmall（免费 · 需实名）</option><option>Groq / whisper-large-v3-turbo（免费限额）</option></select>
+              <div class="alt">备选：SenseVoiceSmall <span class="badge free">免费</span> · apiLogs 如实记录降级</div>
+            </div>
+            <div class="model-row">
+              <div class="mh"><b>TTS 角色发语音</b><span>同角色固定 voiceId</span></div>
+              <select><option>浏览器 speechSynthesis（零 Key · 离线）</option><option>本地 Qwen3-TTS 0.6B（Apache-2.0）</option><option>阿里 qwen3-tts-flash（新人额度）</option></select>
+              <div class="alt">本地兜底：sherpa-onnx + ZipVoice <span class="badge local">自部署免费</span></div>
+            </div>
+            <div class="model-row">
+              <div class="mh"><b>S2S 实时通话（可选）</b><span>失败自动降级回级联</span></div>
+              <select><option>关闭 · 使用级联通话态</option><option>Gemini Live（免费档 · 2000+ 音色）</option></select>
+              <div class="alt">免费档有速率限制，数据可能用于改进产品</div>
+            </div>
+            <div class="grp-t">角色声线</div>
+            <div class="kv"><div class="k"><b>林澄 · 晓悦（zh-CN-XiaoxiaoNeural）</b><span>语速 1.0 · 音调 0 · 温柔克制</span></div><button class="saybtn">试听</button></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">权限与模型分离：关掉角色主动来电不影响用户主动拨打；所有语音引擎带「零 Key / 免费 / 本地」标识。</div>
+    </div>
+
+    <!-- 7. 通话记录 -->
+    <div class="card">
+      <div class="lab"><i></i>⑦ 通话记录 · 可回看 / 删除</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>17:06</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">‹</button><h2 class="title">通话记录</h2></div>
+          <div class="body">
+            <div class="grp-t">今天</div>
+            <div class="call-log">
+              <div class="ci">📞</div>
+              <div class="cm">
+                <div class="ct">林澄 <span style="font-weight:400;color:#8b95a1;font-size:11px">语音 · 呼出</span><em>17:01</em></div>
+                <div class="cs">01:18 · 6 轮 · 摘要：聊到末班地铁与煮茶，结尾约好下次视频</div>
+                <span class="sp">主空间 · 不存音频原文</span>
+              </div>
+            </div>
+            <div class="call-log">
+              <div class="ci">📹</div>
+              <div class="cm">
+                <div class="ct">林澄 <span style="font-weight:400;color:#8b95a1;font-size:11px">视频 · 呼出</span><em>16:59</em></div>
+                <div class="cs">00:42 · 3 轮 · 摘要：确认赶上车，语气由急促转为平稳</div>
+                <span class="sp">主空间 · 画面未上传</span>
+              </div>
+            </div>
+            <div class="call-log">
+              <div class="ci" style="background:#fdeceb;color:#c9372c">✕</div>
+              <div class="cm">
+                <div class="ct">林澄 <span style="font-weight:400;color:#8b95a1;font-size:11px">语音 · 未接</span><em>16:30</em></div>
+                <div class="cs">角色主动来电，已拒绝 · 未写用户消息</div>
+                <span class="sp">主空间</span>
+              </div>
+            </div>
+            <div class="grp-t">分身空间独立记录</div>
+            <div class="kv"><div class="k"><b>查看「通讯分身」通话记录</b><span>与主空间完全隔离，不串号</span></div><span style="color:#a0a9b4">›</span></div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">仅存时长、轮次与文字摘要（不含音频原文）；按 <code>space</code> 隔离，删除角色时级联清理并回收音频素材。</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

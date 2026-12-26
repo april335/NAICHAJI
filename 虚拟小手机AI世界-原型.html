@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>虚拟小手机 AI 世界 原型</title>
+<style>
+:root{
+  --desk:#0d1014;
+  --frame:#181b20;
+  --screen:#f6f7f8;
+  --card:#ffffff;
+  --line:#ebedef;
+  --ink:#16181c;
+  --ink-2:#5b626b;
+  --ink-3:#9aa1a9;
+  --green:#07c160;
+  --green-d:#06a550;
+  --warn:#c9372c;
+  --amber:#b8801f;
+  --blue:#2f6fdb;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:var(--desk);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  color:var(--ink);
+  min-height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:32px;
+  padding:28px 18px;
+  flex-wrap:wrap;
+}
+/* ===== 桌面工作台 ===== */
+.workbench{display:flex;align-items:flex-start;gap:34px;flex-wrap:wrap;justify-content:center}
+.index{
+  width:250px;border:1px solid #232830;border-radius:14px;padding:16px 14px;background:#12151a;
+  color:#c9d1da;max-height:836px;overflow:auto;
+}
+.index h2{font-size:13px;letter-spacing:.08em;color:#7d8894;font-weight:600;margin:0 0 12px}
+.index .grp{margin-bottom:14px}
+.index .grp-t{font-size:11px;color:#5d6773;margin:0 0 6px}
+.index button{
+  display:block;width:100%;text-align:left;background:#1a1f26;border:1px solid #242a33;color:#b9c3ce;
+  padding:8px 10px;border-radius:8px;font-size:12.5px;margin-bottom:5px;cursor:pointer;
+  font-family:inherit;transition:background .15s,border-color .15s;
+}
+.index button:hover{background:#222932;border-color:#313a45}
+.index button.on{background:#0f2b1d;border-color:#1c5939;color:#67d69b}
+/* ===== 手机外壳 ===== */
+.device{
+  width:391px;height:824px;background:var(--frame);border-radius:46px;padding:11px;
+  box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px #2a3038 inset;
+  position:relative;flex:none;
+}
+.screen{
+  width:100%;height:100%;background:var(--screen);border-radius:36px;overflow:hidden;
+  position:relative;display:flex;flex-direction:column;
+}
+.nub{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:104px;height:22px;background:var(--frame);border-radius:11px;z-index:60}
+.statusbar{
+  height:44px;flex:none;display:flex;align-items:center;justify-content:space-between;
+  padding:0 22px;font-size:12.5px;color:var(--ink);font-weight:600;background:transparent;z-index:50;
+}
+.statusbar .r{display:flex;align-items:center;gap:5px}
+.statusbar svg{display:block}
+.content{flex:1;position:relative;overflow:hidden}
+/* ===== 视图 ===== */
+.view{
+  position:absolute;inset:0;display:none;flex-direction:column;overflow:hidden;background:var(--screen);
+}
+.view.active{display:flex}
+.nav{
+  flex:none;height:48px;display:flex;align-items:center;gap:8px;padding:0 12px;
+  background:#f6f7f8;border-bottom:1px solid var(--line);position:relative;
+}
+.nav .back{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;border-radius:8px}
+.nav .back:active{background:#e9ebed}
+.nav .title{font-size:16px;font-weight:600;flex:1;text-align:center;margin-right:34px}
+.nav .title.left{text-align:left;margin-right:0;flex:1}
+.nav .act{border:0;background:transparent;font-size:14px;color:var(--ink);cursor:pointer;padding:6px 8px;border-radius:8px}
+.nav .act:active{background:#e9ebed}
+.body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.body::-webkit-scrollbar{width:0}
+/* ===== 底栏 ===== */
+.tabbar{
+  flex:none;height:56px;display:flex;border-top:1px solid var(--line);background:#f9fafa;
+}
+.tabbar .tab{
+  flex:1;border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  font-size:11px;color:#6d757e;cursor:pointer;font-family:inherit;padding:0;
+}
+.tabbar .tab.on{color:var(--green)}
+.tabbar .tab svg{width:22px;height:22px}
+/* ===== 通用 ===== */
+.search{margin:10px 12px;height:34px;border-radius:8px;background:#eceef0;display:flex;align-items:center;gap:6px;padding:0 10px;color:var(--ink-3);font-size:13px}
+.list{background:var(--card)}
+.row{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--card);
+  border-bottom:1px solid var(--line);cursor:pointer;position:relative;
+}
+.row:active{background:#f2f4f5}
+.row .grow{flex:1;min-width:0}
+.row .t{font-size:15.5px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .s{font-size:12.5px;color:var(--ink-3);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .time{font-size:11.5px;color:var(--ink-3);flex:none}
+.avatar{
+  width:42px;height:42px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;
+  font-size:16px;font-weight:600;color:#fff;letter-spacing:.02em;
+}
+.avatar.sm{width:34px;height:34px;font-size:13.5px;border-radius:7px}
+.avatar.lg{width:66px;height:66px;font-size:24px;border-radius:12px}
+.sec-head{padding:6px 14px;font-size:12.5px;color:var(--ink-2);background:#f0f2f3;font-weight:600}
+.group-gap{height:10px;background:#f0f2f3}
+.card{background:var(--card);border-radius:12px;margin:12px;padding:0;overflow:hidden;border:1px solid #eef0f2}
+.card .hd{padding:12px 14px 6px;font-size:12.5px;color:var(--ink-3)}
+.kv{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start;font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv .k{width:88px;flex:none;color:var(--ink-2)}
+.kv .v{flex:1;color:var(--ink);word-break:break-word;line-height:1.5}
+.kv .v.mono{font-family:ui-monospace,Consolas,monospace;font-size:12px;color:var(--ink-2)}
+.btns{padding:12px 14px;display:flex;gap:10px;flex-wrap:wrap}
+.btn{
+  border:1px solid #dfe3e6;background:#fff;color:var(--ink);border-radius:9px;padding:9px 16px;font-size:14px;cursor:pointer;font-family:inherit;
+}
+.btn:active{background:#f1f3f4}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:active{background:var(--green-d)}
+.btn.danger{color:var(--warn);border-color:#f0c9c6}
+.btn.block{display:block;width:100%;text-align:center}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;padding:3px 8px;border-radius:20px;background:#eef1f3;color:var(--ink-2)}
+.chip.green{background:#e6f7ee;color:#0d8a49}
+.chip.red{background:#fdeceb;color:var(--warn)}
+.chip.amber{background:#fbf3e2;color:var(--amber)}
+.chip.blue{background:#eaf1fd;color:var(--blue)}
+.note{margin:10px 14px;font-size:12px;color:var(--ink-3);line-height:1.6}
+.empty{padding:60px 20px;text-align:center;color:var(--ink-3);font-size:13.5px;line-height:1.8}
+/* ===== 桌面主页 ===== */
+.home{height:100%;display:flex;flex-direction:column;padding:0 22px;background:
+  radial-gradient(120% 80% at 20% 0%,#1f2a38 0%,#10151c 55%,#0c1016 100%);color:#eef2f6}
+.home .clock{padding:16px 2px 6px}
+.home .clock .d{font-size:13px;color:#8e9aa8}
+.home .clock .t{font-size:44px;font-weight:200;letter-spacing:-.02em;margin-top:2px}
+.home .clock .w{font-size:12.5px;color:#7f8b99;margin-top:2px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px;margin-top:22px}
+.app{background:none;border:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:7px;font-family:inherit;padding:0}
+.app .ic{width:56px;height:56px;border-radius:14px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+.app .ic svg{width:28px;height:28px}
+.app .nm{font-size:11px;color:#dbe2ea;font-weight:400;letter-spacing:.01em}
+.app:active .ic{transform:scale(.94)}
+.app .ic{transition:transform .12s}
+.home .dock{margin-top:auto;padding:14px 0 16px;display:flex;justify-content:center}
+.home .dock .bar{width:112px;height:5px;border-radius:3px;background:#3a434e}
+.home .tip{font-size:11.5px;color:#67737f;text-align:center;margin-top:8px;line-height:1.6}
+/* ===== 聊天 ===== */
+.chat-body{padding:14px 12px 6px;background:#f2f4f5;flex:1;overflow-y:auto}
+.chat-body::-webkit-scrollbar{width:0}
+.day{text-align:center;font-size:11.5px;color:var(--ink-3);margin:6px 0 14px}
+.mline{display:flex;gap:8px;margin-bottom:12px;align-items:flex-start}
+.mline.me{flex-direction:row-reverse}
+.bubble{
+  max-width:250px;padding:9px 12px;border-radius:8px;font-size:14.5px;line-height:1.55;
+  background:#fff;position:relative;word-break:break-word;
+}
+.mline.me .bubble{background:#95ec69}
+.bubble .who{font-size:11px;color:var(--ink-3);margin-bottom:2px}
+.bubble img{display:block;width:186px;border-radius:6px}
+.ph{
+  width:186px;height:132px;border:1px dashed #c9d0d6;border-radius:6px;background:#fbfcfc;
+  display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;
+  font-size:11.5px;color:#8b949d;line-height:1.6;
+}
+.inputbar{
+  flex:none;border-top:1px solid var(--line);background:#f7f8f9;padding:8px 10px;display:flex;gap:8px;align-items:center;
+}
+.inputbar .fake{flex:1;height:34px;border-radius:7px;background:#fff;border:1px solid #e2e5e8;display:flex;align-items:center;padding:0 10px;font-size:12.5px;color:var(--ink-3)}
+.send{border:0;background:var(--green);color:#fff;border-radius:7px;padding:8px 14px;font-size:13px;font-family:inherit;cursor:pointer}
+.errbar{
+  flex:none;background:#fdeceb;color:#8c2b22;font-size:12px;padding:8px 12px;display:flex;gap:8px;align-items:center;
+  border-top:1px solid #f5cdc9;
+}
+.errbar b{font-weight:600}
+.errbar button{margin-left:auto;border:0;background:#fff;border:1px solid #f0c9c6;color:#8c2b22;border-radius:6px;padding:4px 9px;font-size:11.5px;cursor:pointer;font-family:inherit}
+/* ===== 朋友圈 ===== */
+.cover{
+  height:196px;position:relative;background:linear-gradient(140deg,#2b3b4e 0%,#3d5266 45%,#22303d 100%);
+  display:flex;align-items:flex-end;justify-content:flex-end;padding:14px;
+}
+.cover .me{display:flex;align-items:flex-end;gap:10px;color:#fff}
+.cover .me .nm{font-size:15px;font-weight:600;margin-bottom:4px}
+.moment{display:flex;gap:10px;padding:14px;border-bottom:1px solid var(--line);background:#fff}
+.moment .who{font-size:14.5px;color:#3a5b87;font-weight:600}
+.moment .txt{font-size:14px;line-height:1.6;margin:5px 0 8px;color:#22262a}
+.moment .img{width:100%;max-width:240px;border-radius:5px}
+.moment .meta{font-size:11.5px;color:var(--ink-3);margin-top:8px;display:flex;gap:12px;align-items:center}
+.relnote{
+  margin:10px 14px 0;padding:10px 12px;border:1px solid #e2e7ea;background:#fbfcfd;border-radius:8px;
+  font-size:11.5px;color:var(--ink-2);line-height:1.6;
+}
+/* ===== 世界树 / 规则 ===== */
+.rule{padding:12px 14px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:10px;align-items:flex-start}
+.rule .pr{
+  flex:none;width:44px;height:26px;border-radius:6px;background:#eef1f3;color:#3a4048;
+  font-size:12px;display:flex;align-items:center;justify-content:center;font-family:ui-monospace,monospace;
+}
+.rule .pr.hi{background:#e6f7ee;color:#0d8a49}
+.rule .tx{flex:1;min-width:0}
+.rule .tx p{margin:0;font-size:13.5px;line-height:1.55;color:#22262a}
+.rule .tx .tags{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
+.switch{
+  width:44px;height:26px;border-radius:14px;background:#d7dbe0;position:relative;flex:none;cursor:pointer;border:0;padding:0;
+}
+.switch.on{background:var(--green)}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .16s}
+.switch.on::after{left:21px}
+/* ===== 日志 ===== */
+.logrow{display:flex;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line);background:#fff;cursor:pointer;align-items:flex-start}
+.logrow .dot{width:8px;height:8px;border-radius:50%;margin-top:8px;flex:none;background:#2fae62}
+.logrow .dot.f{background:var(--warn)}
+.logrow .tx{flex:1;min-width:0}
+.logrow .tx .l1{font-size:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.logrow .tx .l2{font-size:11.5px;color:var(--ink-3);margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mono{font-family:ui-monospace,Consolas,monospace}
+/* ===== 编辑器 ===== */
+.code{
+  margin:12px;border:1px solid #dfe3e6;border-radius:10px;background:#fbfcfc;overflow:hidden;
+}
+.code .bar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #e6e9ec;font-size:11.5px;color:var(--ink-2);background:#f4f6f7}
+.code pre{
+  margin:0;padding:12px;font-family:ui-monospace,Consolas,monospace;font-size:12px;line-height:1.75;
+  color:#2a2f36;white-space:pre-wrap;word-break:break-word;
+}
+.code .bad{color:#b3261e;text-decoration:underline wavy #b3261e}
+.previewbox{
+  margin:12px;border:1px solid #dfe3e6;border-radius:10px;overflow:hidden;
+}
+.previewbox .cap{padding:8px 12px;font-size:11.5px;color:var(--ink-2);background:#f4f6f7;border-bottom:1px solid #e6e9ec;display:flex;justify-content:space-between}
+.previewbox .demo{padding:16px;background:#fff}
+.previewbox .demo .mini{background:#f5f6f7;border-radius:8px;padding:10px;display:flex;gap:8px;align-items:center;font-size:12.5px;color:#333}
+previewbox{display:block}
+.pagetag{display:inline-block;font-size:11px;color:#7f8a95;border:1px solid #e2e7ea;background:#fff;border-radius:5px;padding:2px 6px;margin-left:6px}
+/* ===== 弹窗 ===== */
+.mask{position:absolute;inset:0;background:rgba(0,0,0,.38);z-index:80;display:none;align-items:center;justify-content:center;padding:26px}
+.mask.show{display:flex}
+.dialog{width:100%;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.22)}
+.dialog .h{padding:16px 16px 6px;font-size:16px;font-weight:600;text-align:center}
+.dialog .c{padding:6px 16px 14px;font-size:13px;color:var(--ink-2);line-height:1.6}
+.dialog .sel{margin:8px 0;border:1px solid #e3e6e9;border-radius:8px;padding:10px 12px;font-size:13px;display:flex;justify-content:space-between;align-items:center;color:#333}
+.dialog .foot{display:flex;border-top:1px solid var(--line)}
+.dialog .foot button{flex:1;border:0;background:#fff;padding:13px;font-size:15px;font-family:inherit;cursor:pointer;color:var(--ink)}
+.dialog .foot button.primary{color:var(--green);font-weight:600}
+.dialog .foot button:first-child{border-right:1px solid var(--line);color:var(--ink-2)}
+.toast{
+  position:absolute;left:50%;bottom:100px;transform:translateX(-50%);background:rgba(22,24,28,.9);color:#fff;
+  font-size:12.5px;padding:9px 16px;border-radius:8px;z-index:120;opacity:0;transition:opacity .2s;pointer-events:none;max-width:280px;text-align:center;line-height:1.5;
+}
+.toast.show{opacity:1}
+@media (max-width:900px){
+  .workbench{gap:0}
+  .index{display:none}
+  body{padding:0;align-items:stretch}
+  .device{width:100vw;height:100vh;border-radius:0;padding:0;box-shadow:none;background:#f6f7f8}
+  .screen{border-radius:0}
+  .nub{display:none}
+  .statusbar{padding-top:6px;height:40px}
+}
+</style>
+</head>
+<body>
+<div class="workbench">
+  <aside class="index">
+    <h2>页面索引</h2>
+    <div class="grp">
+      <p class="grp-t">虚拟手机</p>
+      <button data-go="desktop" class="on">桌面</button>
+    </div>
+    <div class="grp">
+      <p class="grp-t">对话通讯（仿微信）</p>
+      <button data-go="chats">会话列表</button>
+      <button data-go="contacts">通讯录</button>
+      <button data-go="profile">AI 个人资料页</button>
+      <button data-go="chat">聊天会话页</button>
+      <button data-go="moments">朋友圈</button>
+      <button data-go="roleEdit">新增 AI 角色</button>
+    </div>
+    <div class="grp">
+      <p class="grp-t">其他内置应用</p>
+      <button data-go="worldtree">世界树</button>
+      <button data-go="worldtreePreview">Prompt 预览</button>
+      <button data-go="api">API 配置</button>
+      <button data-go="logs">API 日志</button>
+      <button data-go="logDetail">错误详情</button>
+      <button data-go="album">相册</button>
+      <button data-go="memory">记忆档案</button>
+    </div>
+    <div class="grp">
+      <p class="grp-t">设置与个性化</p>
+      <button data-go="settings">设置</button>
+      <button data-go="personalize">个性化设置</button>
+      <button data-go="css">CSS 编辑器</button>
+      <button data-go="backup">整机备份</button>
+    </div>
+  </aside>
+
+  <div class="device">
+    <div class="nub"></div>
+    <div class="screen">
+      <div class="statusbar">
+        <span>21:36</span>
+        <div class="r">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="#16181c"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+          <svg width="15" height="12" viewBox="0 0 24 20" fill="#16181c"><path d="M12 17.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" transform="translate(-13 -8.7) scale(1.1)"/><path d="M2 6.8C6 3.2 9.6 2 12 2s6 1.2 10 4.8l-1.6 1.9C16.8 5.6 14 4.7 12 4.7s-4.8.9-8.4 4z" opacity=".85"/><path d="M5.6 11.2c2.6-2.4 4.6-3.1 6.4-3.1s3.8.7 6.4 3.1l-1.7 1.9c-2-1.9-3.3-2.4-4.7-2.4s-2.7.5-4.7 2.4z" opacity=".85"/></svg>
+          <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="#16181c" stroke-opacity=".5"/><rect x="2" y="2" width="17" height="9" rx="2.2" fill="#16181c"/><path d="M24.5 4.4v4.2c1-.4 1.6-1.2 1.6-2.1s-.6-1.7-1.6-2.1z" fill="#16181c" fill-opacity=".5"/></svg>
+        </div>
+      </div>
+
+      <div class="content">
+
+        <!-- ===== 视图：桌面 ===== -->
+        <div class="view active" id="view-desktop">
+          <div class="home">
+            <div class="clock">
+              <div class="d">11月10日 星期一</div>
+              <div class="t">21:36</div>
+              <div class="w">晴 12° · AI 世界在线</div>
+            </div>
+            <div class="grid" id="homeGrid"></div>
+            <div class="dock"><div class="bar"></div></div>
+            <p class="tip">壁纸、图标与名称均可在设置中替换，图标排布支持分页与自定义 CSS。</p>
+          </div>
+        </div>
+
+        <!-- ===== 视图：会话列表 ===== -->
+        <div class="view" id="view-chats">
+          <div class="nav"><div class="title">微信</div><button class="act" data-go="roleEdit">＋</button></div>
+          <div class="body">
+            <div class="list" id="chatList"></div>
+          </div>
+          <div class="tabbar">
+            <button class="tab on" data-go="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round"/></svg>微信</button>
+            <button class="tab" data-go="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.4"/><path d="M3.6 19c0-3 2.9-4.8 5.4-4.8s5.4 1.8 5.4 4.8"/><path d="M16 6.4a3 3 0 0 1 0 5.8M17.6 19c0-2.4-1-3.9-2.4-4.6"/></svg>通讯录</button>
+            <button class="tab" data-go="moments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.6"/><path d="M6.4 18.4c1.2-2.6 3.2-3.9 5.6-3.9s4.4 1.3 5.6 3.9"/></svg>发现</button>
+          </div>
+        </div>
+
+        <!-- ===== 视图：通讯录 ===== -->
+        <div class="view" id="view-contacts">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">通讯录</div><button class="act" data-open="intro">互相介绍</button></div>
+          <div class="body">
+            <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9aa1a9" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>搜索联系人</div>
+            <div class="list" id="contactList"></div>
+            <div class="group-gap"></div>
+            <div class="row" data-open="intro"><div class="avatar sm" style="background:#eef1f3;color:#5b626b">＋</div><div class="grow"><div class="t">互相介绍两位 AI</div><div class="s">介绍后双方解锁对方朋友圈</div></div></div>
+            <div class="row" data-go="roleEdit"><div class="avatar sm" style="background:#eef1f3;color:#5b626b">＋</div><div class="grow"><div class="t">新增 AI 角色</div><div class="s">填写人设，自动加入通讯录</div></div></div>
+            <div class="note">列表只显示头像与名称，全部详细资料点击头像进入个人资料页查看与编辑。</div>
+          </div>
+          <div class="tabbar">
+            <button class="tab" data-go="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round"/></svg>微信</button>
+            <button class="tab on" data-go="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.4"/><path d="M3.6 19c0-3 2.9-4.8 5.4-4.8s5.4 1.8 5.4 4.8"/><path d="M16 6.4a3 3 0 0 1 0 5.8M17.6 19c0-2.4-1-3.9-2.4-4.6"/></svg>通讯录</button>
+            <button class="tab" data-go="moments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.6"/><path d="M6.4 18.4c1.2-2.6 3.2-3.9 5.6-3.9s4.4 1.3 5.6 3.9"/></svg>发现</button>
+          </div>
+        </div>
+
+        <!-- ===== 视图：个人资料 ===== -->
+        <div class="view" id="view-profile">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">详细资料</div></div>
+          <div class="body" id="profileBody"></div>
+        </div>
+
+        <!-- ===== 视图：新增 / 编辑角色 ===== -->
+        <div class="view" id="view-roleEdit">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">新增 AI 角色</div><button class="act" onclick="toast('已保存，角色进入通讯录，状态为草稿')">保存</button></div>
+          <div class="body">
+            <div class="card">
+              <div class="kv"><div class="k">头像</div><div class="v" style="display:flex;align-items:center;gap:10px">
+                <div class="avatar lg" style="background:#7d8f9e">新</div>
+                <span class="chip">生图 API 生成</span><span class="chip">本地上传</span>
+              </div></div>
+              <div class="kv"><div class="k">姓名</div><div class="v">（必填）</div></div>
+              <div class="kv"><div class="k">年龄</div><div class="v">（选填）</div></div>
+              <div class="kv"><div class="k">简介</div><div class="v">（通讯录不显示，仅资料页可见）</div></div>
+              <div class="kv"><div class="k">外貌</div><div class="v">（用于生图提示词参考）</div></div>
+            </div>
+            <div class="card">
+              <div class="hd">性格背景 / 人设正文</div>
+              <div class="kv"><div class="v" style="color:#9aa1a9">多行输入，系统不提供任何示例人设</div></div>
+              <div class="btns"><button class="btn" onclick="toast('选择 .txt 或 .docx，解析后填入人设正文')">从文件导入人设</button><span class="chip">txt</span><span class="chip">docx</span></div>
+            </div>
+            <div class="card">
+              <div class="kv"><div class="k">初遇开场白</div><div class="v" style="display:flex;justify-content:space-between;align-items:center">启用开关<button class="switch" data-switch></button></div></div>
+              <div class="kv"><div class="v" style="color:#9aa1a9">初遇剧情文本。开启后首次进入聊天自动发送，并写入初始记忆；关闭则空会话，由用户先说第一句。</div></div>
+            </div>
+            <div class="card">
+              <div class="kv"><div class="k">绑定世界树</div><div class="v">默认全局世界树 ›</div></div>
+              <div class="kv"><div class="k">对话 API</div><div class="v">跟随全局默认（方案 A） ›</div></div>
+              <div class="kv"><div class="k">生图 API</div><div class="v">未绑定，动态走场景文字占位 ›</div></div>
+              <div class="kv"><div class="k">朋友圈自动发布</div><div class="v" style="display:flex;justify-content:space-between;align-items:center">独立开关<button class="switch" data-switch></button></div></div>
+            </div>
+            <div class="btns">
+              <button class="btn" onclick="toast('选择角色 JSON 文件，导入整套配置')">导入角色 JSON</button>
+              <button class="btn danger" onclick="toast('删除需二次确认，将级联清理记忆、动态与好友关系')">删除角色</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：聊天 ===== -->
+        <div class="view" id="view-chat">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title" id="chatTitle">林知夏</div><button class="act" data-go="profile">资料</button></div>
+          <div class="chat-body" id="chatBody"></div>
+          <div class="errbar" id="errbar" style="display:none">
+            <span><b>调用失败</b> 429 请求频率超限</span>
+            <button data-go="logDetail">查看详情</button>
+          </div>
+          <div class="inputbar">
+            <div class="fake">发送消息</div>
+            <button class="send" onclick="toast('消息已发送，等待 AI 回复')">发送</button>
+          </div>
+        </div>
+
+        <!-- ===== 视图：朋友圈 ===== -->
+        <div class="view" id="view-moments">
+          <div class="nav"><div class="title">朋友圈</div><button class="act" onclick="toast('已触发手动发布，正在生成文案与配图')">发布</button></div>
+          <div class="body">
+            <div class="cover">
+              <div class="me">
+                <div class="avatar" style="background:#5b6b7c">我</div>
+                <div><div class="nm">我</div><div style="font-size:11.5px;color:#c3ccd6">只显示已互相介绍的 AI</div></div>
+              </div>
+            </div>
+            <div class="relnote" id="relNote">当前可见关系：林知夏 ↔ 沈疏。二者已互相介绍，可互看朋友圈。顾青禾与任何人尚未建立好友关系，其动态对你不可见。</div>
+            <div id="momentList"></div>
+          </div>
+          <div class="tabbar">
+            <button class="tab" data-go="chats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round"/></svg>微信</button>
+            <button class="tab" data-go="contacts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3.4"/><path d="M3.6 19c0-3 2.9-4.8 5.4-4.8s5.4 1.8 5.4 4.8"/><path d="M16 6.4a3 3 0 0 1 0 5.8M17.6 19c0-2.4-1-3.9-2.4-4.6"/></svg>通讯录</button>
+            <button class="tab on" data-go="moments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="2.6"/><path d="M6.4 18.4c1.2-2.6 3.2-3.9 5.6-3.9s4.4 1.3 5.6 3.9"/></svg>发现</button>
+          </div>
+        </div>
+        <!-- ===== 视图：世界树 ===== -->
+        <div class="view" id="view-worldtree">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">世界树</div><button class="act" onclick="toast('新建规则：规则文本 + 优先级数值 + 作用域')">＋ 新增</button></div>
+          <div class="body">
+            <div class="note">系统不预置任何规则。全部规则由用户新建或导入 JSON，逐条带优先级数值。</div>
+            <div class="sec-head">全局规则</div>
+            <div id="globalRules"></div>
+            <div class="sec-head" style="margin-top:10px">角色专属规则 · 林知夏</div>
+            <div id="roleRules"></div>
+            <div class="group-gap"></div>
+            <div class="btns">
+              <button class="btn" onclick="toast('选择世界树 JSON 文件，批量导入为全局或角色专属')">导入 JSON</button>
+              <button class="btn" onclick="toast('已导出 worldtree.json')">导出 JSON</button>
+              <button class="btn primary" data-go="worldtreePreview">预览 Prompt</button>
+            </div>
+            <div class="note">排序规则：优先级数值降序；数值相同时，角色专属规则排在全局规则之前。关闭世界树后，AI 仅按人设驱动。</div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：Prompt 预览 ===== -->
+        <div class="view" id="view-worldtreePreview">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">System Prompt 预览</div></div>
+          <div class="body">
+            <div class="note">以下为本次对话实际拼接结果：人设 → 生效规则（优先级降序）→ 长期记忆。</div>
+            <div class="code">
+              <div class="bar"><span>林知夏 · 拼接结果</span><span class="chip green" style="margin-left:auto">启用中</span></div>
+              <pre id="promptBox"></pre>
+            </div>
+            <div class="btns">
+              <button class="btn" data-go="worldtree">返回修改规则</button>
+              <button class="btn" onclick="toast('已复制拼接结果')">复制</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：API 配置 ===== -->
+        <div class="view" id="view-api">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">API 配置</div><button class="act" onclick="toast('新增方案：名称、接口地址、Key、模型、温度、max_token')">＋ 新增</button></div>
+          <div class="body">
+            <div class="sec-head">对话 API</div>
+            <div id="chatApiList"></div>
+            <div class="sec-head" style="margin-top:10px">生图 API</div>
+            <div id="imageApiList"></div>
+            <div class="card">
+              <div class="hd">全局默认绑定</div>
+              <div class="kv"><div class="k">对话 API</div><div class="v">方案 A · 主对话模型（当前全局默认）</div></div>
+              <div class="kv"><div class="k">生图 API</div><div class="v">未设置 ›</div></div>
+            </div>
+            <div class="note">绑定优先级：单个 AI 专属方案 高于 全局默认方案。专属方案被停用或删除时自动回落全局默认，并在日志中留痕。</div>
+            <div class="btns"><button class="btn primary" data-go="logs">打开 API 日志</button></div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：API 日志 ===== -->
+        <div class="view" id="view-logs">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">API 日志</div><button class="act" onclick="toast('已清空日志（需二次确认）')">清空</button></div>
+          <div class="body">
+            <div style="display:flex;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)">
+              <span class="chip green">全部</span><span class="chip">成功</span><span class="chip">失败</span><span class="chip">对话</span><span class="chip">生图</span>
+            </div>
+            <div id="logList"></div>
+            <div class="note">每次调用无论成功或失败都会落一条日志，失败同时弹出即时提醒并带“查看详情”入口。</div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：错误详情 ===== -->
+        <div class="view" id="view-logDetail">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">错误详情</div></div>
+          <div class="body">
+            <div class="card">
+              <div class="kv"><div class="k">错误分类</div><div class="v"><span class="chip red">请求频率超限</span></div></div>
+              <div class="kv"><div class="k">HTTP 状态</div><div class="v mono">429</div></div>
+              <div class="kv"><div class="k">关联角色</div><div class="v">林知夏</div></div>
+              <div class="kv"><div class="k">API 方案</div><div class="v">方案 A · 单角色专属</div></div>
+              <div class="kv"><div class="k">调用时间</div><div class="v mono">2026-11-10 21:34:08 · 耗时 1.2s</div></div>
+              <div class="kv"><div class="k">原始报错</div><div class="v mono">{"error":{"message":"Rate limit reached for requests","type":"requests","code":"rate_limit_exceeded"}}</div></div>
+            </div>
+            <div class="note">分类由状态码与报错文本共同判定，覆盖密钥无效、额度耗尽、频率超限、上下文超长、模型名错误、地址错误、超时、服务端异常。</div>
+            <div class="btns">
+              <button class="btn primary" onclick="toast('已重试，生成一条新日志')">重试本次请求</button>
+              <button class="btn" data-go="api">跳转 API 配置</button>
+              <button class="btn danger" onclick="toast('已删除本条日志')">删除本条</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：相册 ===== -->
+        <div class="view" id="view-album">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">相册</div></div>
+          <div class="body">
+            <div style="display:flex;gap:8px;padding:10px 14px;background:#fff;border-bottom:1px solid var(--line)">
+              <span class="chip green">全部</span><span class="chip">林知夏</span><span class="chip">沈疏</span><span class="chip">顾青禾</span>
+            </div>
+            <div id="albumGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px"></div>
+            <div class="note">配置了生图 API 的角色，图片以 base64 存入本地相册并按角色归档；未配置时，仅保留场景文字占位记录。</div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：记忆档案 ===== -->
+        <div class="view" id="view-memory">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">记忆档案</div></div>
+          <div class="body">
+            <div class="card">
+              <div class="kv"><div class="k">选择角色</div><div class="v">林知夏 ›</div></div>
+              <div class="kv"><div class="k">状态</div><div class="v"><span class="chip green">已存储</span><span class="chip">约 1240 字</span></div></div>
+            </div>
+            <div class="code">
+              <div class="bar"><span>memory.txt</span><span style="margin-left:auto">可编辑</span></div>
+              <pre>[初遇] 雨天书店，你替我把最上层那本《夜航西飞》抽了下来。
+[2026-11-03 20:12] 我认识了「沈疏」，场景：朋友聚会的露台。这是由用户介绍认识的，之后可以看到对方的朋友圈。
+[对话] 用户：今天降温了
+[对话] 我：那你把那条厚围巾找出来，别又只穿一件薄外套出门。</pre>
+            </div>
+            <div class="btns">
+              <button class="btn" onclick="toast('进入编辑模式')">编辑</button>
+              <button class="btn" onclick="toast('已按预算压缩记忆，保留最近 800 token')">摘要压缩</button>
+              <button class="btn danger" onclick="toast('清空需二次确认')">清空</button>
+            </div>
+            <div class="note">记忆按角色独立存储，互不串档。人设 + 世界树 + 记忆超出 token 预算时，自动截断记忆尾部并保留最近内容。</div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：设置 ===== -->
+        <div class="view" id="view-settings">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">设置</div></div>
+          <div class="body">
+            <div class="sec-head">数据</div>
+            <div class="list">
+              <div class="row" data-go="backup"><div class="grow"><div class="t">整机备份与恢复</div><div class="s">全量导出，仅支持覆盖导入</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row" onclick="toast('本地已占用 38.6 MB，其中相册 27.1 MB')"><div class="grow"><div class="t">本地存储管理</div><div class="s">IndexedDB · 38.6 MB</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="sec-head">朋友圈</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">全局定时自动发布</div><div class="s">间隔 1 小时，页面关闭后停止</div></div><button class="switch" data-switch></button></div>
+              <div class="row" onclick="toast('仅对开启自动发布的角色生效')"><div class="grow"><div class="t">按角色开关</div><div class="s">当前 2 个角色开启</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="sec-head">界面</div>
+            <div class="list">
+              <div class="row" data-go="personalize"><div class="grow"><div class="t">个性化设置</div><div class="s">壁纸、图标、布局、自定义 CSS</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="note">本应用全部数据保存在本机浏览器，无账号、无云端同步。清除浏览器数据会导致数据丢失，建议定期导出整机备份。</div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：个性化 ===== -->
+        <div class="view" id="view-personalize">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">个性化设置</div></div>
+          <div class="body">
+            <div class="list">
+              <div class="row" onclick="toast('可上传本地图片或选择纯色')"><div class="grow"><div class="t">桌面壁纸</div><div class="s">当前：深色渐变</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row" onclick="toast('可逐个替换图标图片与图标下方文字')"><div class="grow"><div class="t">图标与名称</div><div class="s">7 个应用可自定义</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row" onclick="toast('可调整行列数量、分页与排序')"><div class="grow"><div class="t">桌面布局</div><div class="s">4 列 · 2 页</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row" data-go="css"><div class="grow"><div class="t">自定义 CSS</div><div class="s">2 套皮肤 · 1 套启用</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="note">可视化项面向普通用户，上传即生效。自定义 CSS 走独立编辑器，校验与预览通过后才应用。</div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：CSS 编辑器 ===== -->
+        <div class="view" id="view-css">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">自定义 CSS</div><button class="act" onclick="toast('已保存为新皮肤「夜蓝」')">保存</button></div>
+          <div class="body">
+            <div class="card">
+              <div class="kv"><div class="k">皮肤</div><div class="v">夜蓝 › <span class="chip green">已启用</span></div></div>
+              <div class="kv"><div class="k">作用域</div><div class="v">仅作用于虚拟手机内部，Shadow DOM 隔离，不污染外层页面</div></div>
+            </div>
+            <div class="code">
+              <div class="bar"><span>skin.css</span><span style="margin-left:auto;color:#b3261e">第 5 行缺少结尾分号</span></div>
+              <pre>.phone {
+  --bg: #101720;
+  --ink: #e8edf3
+  --accent: #4f9cf9;
+  border-radius: 22px;
+}</pre>
+            </div>
+            <div class="previewbox">
+              <div class="cap"><span>隔离预览画布</span><span>不影响正式界面</span></div>
+              <div class="demo">
+                <div class="mini"><span style="width:26px;height:26px;border-radius:6px;background:#4f9cf9;display:inline-block"></span>预览：桌面背景 #101720，强调色 #4f9cf9</div>
+              </div>
+            </div>
+            <div class="btns">
+              <button class="btn primary" onclick="toast('校验未通过：第 5 行缺少结尾分号，未应用')">校验并应用</button>
+              <button class="btn" onclick="toast('已载入预览，正式界面未改变')">预览测试</button>
+              <button class="btn" onclick="toast('已导入 css 文件')">导入</button>
+              <button class="btn" onclick="toast('已导出 skin.css')">导出</button>
+              <button class="btn danger" onclick="toast('已恢复默认界面，自定义皮肤保留在库中')">恢复默认</button>
+            </div>
+            <div class="note">应用流程：实时语法检测 → 隔离预览 → 确认应用。加载失败自动回退到上一份正常样式。</div>
+          </div>
+        </div>
+
+        <!-- ===== 视图：整机备份 ===== -->
+        <div class="view" id="view-backup">
+          <div class="nav"><button class="back" data-back><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l-7 7 7 7"/></svg></button><div class="title">整机备份与恢复</div></div>
+          <div class="body">
+            <div class="card">
+              <div class="hd">备份包含</div>
+              <div class="kv"><div class="v" style="font-size:13px;line-height:1.75">角色与记忆 · 朋友圈动态 · 好友关系 · 世界树规则 · API 方案（密钥加密打包） · 调用日志 · 相册与占位记录 · 界面配置与 CSS 皮肤 · 全局定时参数</div></div>
+            </div>
+            <div class="btns">
+              <button class="btn primary block" onclick="toast('已导出 xiaoshouji-20261110.vmbak，含版本号与 12 张表')">导出整机备份</button>
+              <button class="btn block" onclick="openMask('maskConfirm')">导入整机备份</button>
+            </div>
+            <div class="note">导入只有覆盖模式：先校验文件格式与版本号，二次确认后清空本机全部数据再写入。解析失败时原有数据保持不变。</div>
+          </div>
+        </div>
+
+      </div>
+      <div class="toast" id="toast"></div>
+      <div class="mask" id="maskIntro">
+        <div class="dialog">
+          <div class="h">互相介绍</div>
+          <div class="c">
+            <div class="sel">角色 A <span>林知夏 ›</span></div>
+            <div class="sel">角色 B <span>沈疏 ›</span></div>
+            <div class="sel" style="align-items:flex-start;color:#9aa1a9">介绍场景备注<br>（例如：在雨天的书店偶遇）</div>
+            <p style="margin:10px 0 0;color:#8a929b;font-size:11.5px;line-height:1.6">确认后建立双向好友关系，双方互相解锁朋友圈，并把介绍时间、场景、对方信息写入各自记忆。</p>
+          </div>
+          <div class="foot"><button data-close>取消</button><button class="primary" onclick="closeMask();toast('已建立好友关系，双方记忆已写入介绍记录')">确认介绍</button></div>
+        </div>
+      </div>
+      <div class="mask" id="maskConfirm">
+        <div class="dialog">
+          <div class="h">导入整机备份</div>
+          <div class="c">
+            导入将清空本机现有全部数据（角色、记忆、朋友圈、规则、API 方案、日志、相册、界面配置），并用备份文件完整替换。此操作不可撤销。
+            <p style="margin:10px 0 0;color:#8a929b;font-size:11.5px">备份文件：xiaoshouji-20261110.vmbak · 版本 1.0.0 · 校验通过</p>
+          </div>
+          <div class="foot"><button data-close>取消</button><button class="primary" onclick="closeMask();toast('已清空本机数据并写入备份，共恢复 12 张表')">继续导入</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/* ================= 示例数据（原型演示用，非真实用户数据） ================= */
+const ROLES = {
+  lin: {
+    id:'lin', name:'林知夏', initial:'林', color:'#5c7c8a',
+    age:'26', intro:'独立书店店员，习惯把书脊按颜色重新排一遍',
+    look:'短发，深灰针织开衫，左手常戴一枚旧银戒',
+    opening:true,
+    openingText:'雨还没停，店里的暖光刚好落在你肩头。我把那本被放在最高层的《夜航西飞》抽了下来，递给你。要坐一会儿吗，靠窗那桌正好空着。',
+    memory:'[初遇] 雨天书店，我把最上层那本《夜航西飞》递给了用户。\n[2026-11-03 20:12] 我认识了「沈疏」，场景：朋友聚会的露台。这是由用户介绍认识的。\n[对话] 用户：今天降温了\n[对话] 我：那你把那条厚围巾找出来。',
+    tree:'全局世界树',
+    chatApi:'跟随全局默认 · 方案 A',
+    imageApi:'未绑定 · 场景文字占位',
+    auto:true,
+    status:'已触发初遇'
+  },
+  shen: {
+    id:'shen', name:'沈疏', initial:'沈', color:'#6f6a8c',
+    age:'29', intro:'做声音设计，深夜工作，白天补觉',
+    look:'长发松松扎着，黑色卫衣，耳机常年挂在脖子上',
+    opening:true,
+    openingText:'露台的风把杯子吹得有点响。我挪了挪位置，给你留出半张椅子。这里看城市最好，就是安静得有点过分。',
+    memory:'[初遇] 露台，我把椅子挪出半张给她。\n[2026-11-03 20:12] 我认识了「林知夏」，场景：朋友聚会的露台。',
+    tree:'全局世界树',
+    chatApi:'专属 · 方案 B（备用线路）',
+    imageApi:'专属 · 生图方案 C',
+    auto:false,
+    status:'已触发初遇'
+  },
+  gu: {
+    id:'gu', name:'顾青禾', initial:'顾', color:'#8a7a58',
+    age:'31', intro:'植物学方向，说话慢，喜欢把答案拐个弯',
+    look:'浅色衬衫，袖口挽到小臂，指节有泥土痕',
+    opening:false,
+    openingText:'',
+    memory:'[对话] 用户：早\n[对话] 我：早。今天阳台那盆薄荷该浇水了。',
+    tree:'未绑定',
+    chatApi:'跟随全局默认 · 方案 A',
+    imageApi:'未绑定 · 场景文字占位',
+    auto:false,
+    status:'已触发初遇'
+  },
+  jiang: {
+    id:'jiang', name:'江晚', initial:'江', color:'#7d5f66',
+    age:'24', intro:'还在念书，话多，喜欢拍照',
+    look:'扎高马尾，帆布包挂满徽章',
+    opening:true,
+    openingText:'诶，你也走这条路？前面那家店的可颂刚出炉，要不要一起。',
+    memory:'[初遇] 路口偶遇，我邀她一起买可颂。',
+    tree:'角色专属 · 1 条',
+    chatApi:'跟随全局默认 · 方案 A',
+    imageApi:'未绑定 · 场景文字占位',
+    auto:true,
+    status:'已触发初遇'
+  }
+};
+
+const RULES_GLOBAL = [
+  {p:100, t:'始终以第一人称口吻说话，不使用「作为一个 AI」这类表述。', on:true, tag:'口吻'},
+  {p:80, t:'回复长度控制在 3 句以内，除非用户明确要求展开。', on:true, tag:'长度'},
+  {p:60, t:'涉及现实时间、地点、天气时，允许按设定虚构，但不得谎称可查证的事实。', on:true, tag:'边界'},
+  {p:40, t:'不使用感叹号，不使用网络流行语。', on:true, tag:'文风'},
+  {p:20, t:'遇到不知道的事情可以直接说不清楚，不编造细节。', on:false, tag:'诚实'}
+];
+const RULES_ROLE = [
+  {p:90, t:'称呼用户为「你」，不用敬称；提到自己时用名字「知夏」。', on:true, tag:'称谓'},
+  {p:70, t:'可以提到书店、旧书、雨天这些日常物件，但不要每次都提。', on:true, tag:'题材'},
+  {p:30, t:'情绪低落时不主动追问，先给出一件具体的小事。', on:true, tag:'情绪'}
+];
+
+const LOGS = [
+  {ok:false, type:'对话', who:'林知夏', t:'21:34', m:'429 请求频率超限', scheme:'方案 A'},
+  {ok:true, type:'对话', who:'沈疏', t:'21:22', m:'200 · 耗时 1.4s · 输出 126 字', scheme:'方案 B'},
+  {ok:true, type:'生图', who:'沈疏', t:'21:20', m:'200 · 耗时 8.6s · 1024×1024', scheme:'方案 C'},
+  {ok:false, type:'生图', who:'顾青禾', t:'20:58', m:'401 密钥无效', scheme:'方案 A'},
+  {ok:true, type:'对话', who:'江晚', t:'20:41', m:'200 · 耗时 0.9s · 输出 84 字', scheme:'方案 A'},
+  {ok:false, type:'对话', who:'顾青禾', t:'20:30', m:'上下文超长（context_length_exceeded）', scheme:'方案 A'}
+];
+
+const MOMENTS = [
+  {who:'林知夏', color:'#5c7c8a', initial:'林', t:'2 小时前',
+   txt:'把靠窗那桌的灯换成了暖黄的。雨天客人少，翻完半本旧书，纸页有点潮。',
+   img:'placeholder', scene:'画面：书店靠窗位置，暖黄台灯，摊开的旧书与一杯冒热气的茶，窗外在下雨',
+   rel:'仅与你、沈疏可见'},
+  {who:'沈疏', color:'#6f6a8c', initial:'沈', t:'5 小时前',
+   txt:'收工。露台的风比昨天小一点，城市的灯刚好亮到第三层。',
+   img:'generated', scene:'生图 API 生成',
+   rel:'仅与你、林知夏可见'},
+  {who:'江晚', color:'#7d5f66', initial:'江', t:'昨天 22:10',
+   txt:'可颂买到了，最后一个。分了一半给路上遇到的人。',
+   img:'placeholder', scene:'画面：纸袋里两只可颂，街角面包店的木质柜台，傍晚光线',
+   rel:'仅你可见，未与任何 AI 互相介绍'},
+  {who:'顾青禾', color:'#8a7a58', initial:'顾', t:'昨天 19:02',
+   txt:'薄荷活了。浇水的量比想象中难拿捏。',
+   img:'none', scene:'本条未配置生图，未生成图片',
+   rel:'仅你可见'}
+];
+
+const ALBUM = [
+  {c:'linear-gradient(135deg,#3a4f5f,#6b8391)', n:'沈疏 · 露台夜景', m:'朋友圈配图'},
+  {c:'linear-gradient(135deg,#5d5546,#8b7f66)', n:'顾青禾 · 阳台薄荷', m:'朋友圈配图'},
+  {c:'linear-gradient(135deg,#4a5568,#2f3947)', n:'林知夏 · 头像', m:'角色头像'},
+  {ph:true, n:'江晚 · 可颂柜台', m:'场景文字占位'}
+];
+
+/* ================= 渲染 ================= */
+const el = (h) => { const d = document.createElement('div'); d.innerHTML = h.trim(); return d.firstElementChild; };
+const avatar = (r, cls='') => `<div class="avatar ${cls}" style="background:${r.color}">${r.initial}</div>`;
+
+function renderHome(){
+  const APPS = [
+    {k:'chats', n:'对话通讯', g:'linear-gradient(145deg,#07c160,#059c4c)', svg:'<path d="M4 5h16v11H8l-4 4V5z" stroke-linejoin="round"/>'},
+    {k:'worldtree', n:'世界树', g:'linear-gradient(145deg,#3f7f6a,#2c5a4c)', svg:'<path d="M12 3v6M12 9l-4 4M12 9l4 4M8 13v4M16 13v4"/><circle cx="12" cy="3" r="1.6"/><circle cx="8" cy="18" r="1.6"/><circle cx="16" cy="18" r="1.6"/>'},
+    {k:'api', n:'API 配置', g:'linear-gradient(145deg,#2f6fdb,#2456ad)', svg:'<rect x="4" y="7" width="16" height="10" rx="2"/><path d="M8 12h3M13 12h3"/>'},
+    {k:'logs', n:'API 日志', g:'linear-gradient(145deg,#5b626b,#3c424a)', svg:'<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/>'},
+    {k:'album', n:'相册', g:'linear-gradient(145deg,#c8861a,#9c6712)', svg:'<rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 16l5-4 4 3 3-2 4 3"/>'},
+    {k:'memory', n:'记忆档案', g:'linear-gradient(145deg,#7d5f66,#5c454b)', svg:'<path d="M7 4h8a3 3 0 0 1 3 3v11H8a2 2 0 0 1-2-2V6a2 2 0 0 1 1-2z"/><path d="M9 8h6M9 12h6"/>'},
+    {k:'settings', n:'设置', g:'linear-gradient(145deg,#4a5568,#333a47)', svg:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'}
+  ];
+  const grid = document.getElementById('homeGrid');
+  grid.innerHTML = APPS.map(a => `
+    <button class="app" data-go="${a.k}">
+      <span class="ic" style="background:${a.g}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6">${a.svg}</svg>
+      </span>
+      <span class="nm">${a.n}</span>
+    </button>`).join('');
+}
+
+function renderChats(){
+  const rows = Object.values(ROLES).map(r => {
+    const preview = r.openingText ? r.openingText.slice(0, 22) + '…' : '暂无消息';
+    const time = r.id === 'lin' ? '21:34' : r.id === 'shen' ? '21:22' : r.id === 'gu' ? '昨天' : '周一';
+    return `<div class="row" data-open-role="${r.id}">
+      ${avatar(r)}
+      <div class="grow"><div class="t">${r.name}</div><div class="s">${preview}</div></div>
+      <span class="time">${time}</span>
+    </div>`;
+  }).join('');
+  document.getElementById('chatList').innerHTML = rows;
+}
+
+function renderContacts(){
+  const groups = {G:[],J:[],L:[],S:[]};
+  Object.values(ROLES).forEach(r => {
+    const key = r.name.slice(0,1);
+    const map = {'顾':'G','江':'J','林':'L','沈':'S'};
+    groups[map[key]].push(r);
+  });
+  let html = '';
+  Object.keys(groups).forEach(k => {
+    if (!groups[k].length) return;
+    html += `<div class="sec-head">${k}</div>`;
+    html += groups[k].map(r => `<div class="row" data-open-role="${r.id}">${avatar(r,'sm')}<div class="grow"><div class="t">${r.name}</div></div></div>`).join('');
+  });
+  document.getElementById('contactList').innerHTML = html;
+}
+
+function renderProfile(roleId){
+  const r = ROLES[roleId] || ROLES.lin;
+  const body = document.getElementById('profileBody');
+  body.innerHTML = `
+    <div style="background:#fff;padding:18px 16px 16px;display:flex;gap:14px;align-items:center;border-bottom:1px solid var(--line)">
+      ${avatar(r,'lg')}
+      <div>
+        <div style="font-size:17px;font-weight:600">${r.name}</div>
+        <div style="font-size:12.5px;color:#9aa1a9;margin-top:4px">${r.age} 岁 · ${r.status}</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="kv"><div class="k">简介</div><div class="v">${r.intro}</div></div>
+      <div class="kv"><div class="k">外貌</div><div class="v">${r.look}</div></div>
+      <div class="kv"><div class="k">人设正文</div><div class="v" style="color:#9aa1a9">（人设文本，支持 txt / docx 导入后填入此处）</div></div>
+      <div class="kv"><div class="k">导入人设</div><div class="v"><span class="chip">txt</span> <span class="chip">docx</span></div></div>
+    </div>
+    <div class="card">
+      <div class="kv"><div class="k">初遇开场白</div><div class="v" style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12.5px;color:#5b626b">${r.opening ? '已启用，进入会话自动发送' : '未启用，空会话由用户先说'}</span>
+        <button class="switch ${r.opening?'on':''}" data-switch></button>
+      </div></div>
+      ${r.opening ? `<div class="kv"><div class="v" style="color:#40464d;line-height:1.65">${r.openingText}</div></div>` : ''}
+    </div>
+    <div class="card">
+      <div class="kv"><div class="k">世界树</div><div class="v">${r.tree} ›</div></div>
+      <div class="kv"><div class="k">对话 API</div><div class="v">${r.chatApi} ›</div></div>
+      <div class="kv"><div class="k">生图 API</div><div class="v">${r.imageApi} ›</div></div>
+      <div class="kv"><div class="k">朋友圈</div><div class="v" style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:12.5px;color:#5b626b">${r.auto ? '自动发布已开启' : '仅手动触发'}</span><button class="switch ${r.auto?'on':''}" data-switch></button>
+      </div></div>
+    </div>
+    <div class="btns">
+      <button class="btn primary" data-open-role-perm="${roleId}" data-open-chat="1">发消息</button>
+      <button class="btn" data-go="roleEdit">编辑</button>
+      <button class="btn" onclick="toast('已复制角色，副本状态为草稿')">复制</button>
+      <button class="btn danger" onclick="toast('删除需二次确认，将级联清理该角色全部数据')">删除</button>
+    </div>
+    <div class="btns" style="padding-top:0">
+      <button class="btn" onclick="toast('已导出 ${r.name}.json')">导出角色 JSON</button>
+      <button class="btn" onclick="toast('选择角色 JSON，导入整套配置')">导入角色 JSON</button>
+    </div>
+    <div class="note">详细资料只在个人资料页展示，通讯录列表不显示简介等字段。</div>`;
+}
+
+function renderChat(roleId){
+  const r = ROLES[roleId] || ROLES.lin;
+  document.getElementById('chatTitle').textContent = r.name;
+  const body = document.getElementById('chatBody');
+  let html = '<div class="day">今天 21:30</div>';
+  if (r.opening && r.openingText) {
+    html += `<div class="mline">${avatar(r,'sm')}<div class="bubble">${r.openingText}</div></div>`;
+  } else {
+    html += `<div class="day" style="margin:30px 0">会话为空，由用户先说第一句</div>`;
+    if (r.id === 'gu') {
+      html += `<div class="mline me"><div class="bubble">早</div>${avatar({color:'#3f4a57',initial:'我'},'sm')}</div>`;
+      html += `<div class="mline">${avatar(r,'sm')}<div class="bubble">早。今天阳台那盆薄荷该浇水了。</div></div>`;
+    }
+  }
+  if (r.opening) {
+    html += `<div class="mline me"><div class="bubble">今天降温了</div>${avatar({color:'#3f4a57',initial:'我'},'sm')}</div>`;
+    const reply = r.id === 'lin'
+      ? '那你把那条厚围巾找出来，别又只穿一件薄外套出门。'
+      : r.id === 'shen' ? '露台风大，出门记得把外套带上。'
+      : '降温也不耽误买可颂，趁热吃。';
+    html += `<div class="mline">${avatar(r,'sm')}<div class="bubble">${reply}</div></div>`;
+  }
+  body.innerHTML = html;
+  body.scrollTop = body.scrollHeight;
+}
+
+function renderMoments(){
+  const html = MOMENTS.map(m => {
+    const media = m.img === 'generated'
+      ? `<div style="width:100%;max-width:240px;height:140px;border-radius:5px;background:linear-gradient(135deg,#2b3a4a,#4d6376);display:flex;align-items:flex-end;padding:8px;color:#c9d3dd;font-size:10.5px">生图 API 生成 · 已存入相册</div>`
+      : m.img === 'placeholder'
+        ? `<div class="ph">${m.scene}</div>`
+        : `<div style="font-size:11.5px;color:#9aa1a9">（未配置生图 API，本条无图片位）</div>`;
+    return `<div class="moment">
+      <div class="avatar sm" style="background:${m.color}">${m.initial}</div>
+      <div style="flex:1;min-width:0">
+        <div class="who">${m.who}</div>
+        <div class="txt">${m.txt}</div>
+        ${media}
+        <div class="meta"><span>${m.t}</span><span class="chip">${m.rel}</span></div>
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('momentList').innerHTML = html;
+}
+
+function renderRules(){
+  const mk = (list, scope) => list.map((r,i) => `
+    <div class="rule">
+      <div class="pr ${r.p >= 70 ? 'hi' : ''}">${r.p}</div>
+      <div class="tx">
+        <p>${r.t}</p>
+        <div class="tags"><span class="chip">${scope}</span><span class="chip">${r.tag}</span></div>
+      </div>
+      <button class="switch ${r.on?'on':''}" data-switch></button>
+    </div>`).join('');
+  document.getElementById('globalRules').innerHTML = mk(RULES_GLOBAL,'全局');
+  document.getElementById('roleRules').innerHTML = mk(RULES_ROLE,'角色专属');
+}
+
+function renderApi(){
+  document.getElementById('chatApiList').innerHTML = `
+    <div class="row"><div class="grow"><div class="t">方案 A · 主对话模型</div><div class="s">OpenAI 兼容 · 温度 0.8 · max 1024</div></div><span class="chip green">全局默认</span></div>
+    <div class="row"><div class="grow"><div class="t">方案 B · 备用线路</div><div class="s">仅沈疏使用 · 温度 0.6</div></div><span class="chip blue">专属绑定</span></div>
+    <div class="row"><div class="grow"><div class="t">方案 D · 测试线路</div><div class="s">已停用</div></div><span class="chip amber">停用</span></div>
+    <div class="btns"><button class="btn" onclick="toast('连通正常，/models 返回 6 个模型')">测试连通</button><button class="btn" onclick="toast('进入方案编辑')">编辑</button></div>`;
+  document.getElementById('imageApiList').innerHTML = `
+    <div class="row"><div class="grow"><div class="t">方案 C · 生图</div><div class="s">专属绑定：沈疏</div></div><span class="chip blue">专属绑定</span></div>
+    <div class="row"><div class="grow"><div class="t">未设置全局生图</div><div class="s">其余角色动态走场景文字占位</div></div><span class="chip">未配置</span></div>
+    <div class="btns"><button class="btn" onclick="toast('未配置 Key，连通测试不可用')">测试连通</button><button class="btn" onclick="toast('进入方案编辑')">编辑</button></div>`;
+}
+
+function renderLogs(){
+  document.getElementById('logList').innerHTML = LOGS.map((l,i) => `
+    <div class="logrow" data-go="logDetail">
+      <div class="dot ${l.ok ? '' : 'f'}"></div>
+      <div class="tx">
+        <div class="l1"><span>${l.who}</span><span class="chip">${l.type}</span><span class="chip ${l.ok?'green':'red'}">${l.ok?'成功':'失败'}</span></div>
+        <div class="l2">${l.t} · ${l.scheme} · ${l.m}</div>
+      </div>
+    </div>`).join('');
+}
+
+function renderAlbum(){
+  document.getElementById('albumGrid').innerHTML = ALBUM.map(a => a.ph
+    ? `<div style="border:1px dashed #c9d0d6;border-radius:10px;height:146px;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;background:#fbfcfc">
+         <div style="font-size:11px;color:#8b949d;line-height:1.55">场景文字占位：纸袋里的两只可颂，街角木质柜台，傍晚光</div>
+         <div style="font-size:10.5px;color:#b0b7bf;margin-top:6px">${a.n}</div></div>`
+    : `<div style="border-radius:10px;height:146px;background:${a.c};display:flex;flex-direction:column;justify-content:flex-end;padding:10px">
+         <div style="font-size:11px;color:#eef2f6">${a.n}</div>
+         <div style="font-size:10px;color:rgba(238,242,246,.7);margin-top:3px">${a.m}</div></div>`).join('');
+}
+
+function renderPrompt(){
+  const rules = [...RULES_ROLE.filter(r=>r.on), ...RULES_GLOBAL.filter(r=>r.on)]
+    .sort((a,b) => b.p - a.p);
+  const text = [
+    '你现在扮演的角色是「林知夏」。',
+    '年龄：26\n外貌：短发，深灰针织开衫，左手常戴一枚旧银戒\n简介：独立书店店员，习惯把书脊按颜色重新排一遍\n人设与性格背景：（用户填写的人设正文）',
+    '',
+    '以下是必须遵守的规则，优先级从高到低：',
+    ...rules.map((r,i) => `${i+1}. [${r.p}] ${r.t}`),
+    '',
+    '以下是该角色的长期记忆，请结合记忆保持连续性与一致性：',
+    ROLES.lin.memory
+  ].join('\n');
+  document.getElementById('promptBox').textContent = text;
+}
+
+/* ================= 导航 ================= */
+let stack = ['desktop'];
+function show(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const target = document.getElementById('view-' + id);
+  if (!target) return;
+  target.classList.add('active');
+  document.querySelectorAll('.index button').forEach(b => b.classList.toggle('on', b.dataset.go === id));
+  const body = target.querySelector('.body, .chat-body');
+  if (body) body.scrollTop = 0;
+}
+function go(id, push = true){
+  if (push && stack[stack.length-1] !== id) stack.push(id);
+  show(id);
+  if (id === 'desktop') stack = ['desktop'];
+}
+function back(){
+  if (stack.length > 1) stack.pop();
+  show(stack[stack.length-1] || 'desktop');
+}
+let currentRole = 'lin';
+function openRole(id, toChat){
+  currentRole = id;
+  renderProfile(id);
+  if (toChat) { renderChat(id); go('chat'); }
+  else go('profile');
+}
+
+/* ================= 交互绑定 ================= */
+document.addEventListener('click', (e) => {
+  const goBtn = e.target.closest('[data-go]');
+  if (goBtn) { go(goBtn.dataset.go); return; }
+  const backBtn = e.target.closest('[data-back]');
+  if (backBtn) { back(); return; }
+  const roleBtn = e.target.closest('[data-open-role]');
+  if (roleBtn) { openRole(roleBtn.dataset.openRole); return; }
+  const rolePerm = e.target.closest('[data-open-role-perm]');
+  if (rolePerm) { openRole(rolePerm.dataset.openRolePerm, true); return; }
+  const sw = e.target.closest('[data-switch]');
+  if (sw) { sw.classList.toggle('on'); toast(sw.classList.contains('on') ? '已开启' : '已关闭'); return; }
+  const openM = e.target.closest('[data-open]');
+  if (openM) { openMask(openM.dataset.open === 'intro' ? 'maskIntro' : 'maskConfirm'); return; }
+  const closeM = e.target.closest('[data-close]');
+  if (closeM) { closeM.closest('.mask').classList.remove('show'); return; }
+});
+
+function openMask(id){ document.getElementById(id).classList.add('show'); }
+function closeMask(){ document.querySelectorAll('.mask').forEach(m => m.classList.remove('show')); }
+
+let toastTimer = null;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+window.toast = toast;
+window.closeMask = closeMask;
+
+/* ================= 初始化 ================= */
+renderHome();
+renderChats();
+renderContacts();
+renderProfile('lin');
+renderChat('lin');
+renderMoments();
+renderRules();
+renderApi();
+renderLogs();
+renderAlbum();
+renderPrompt();
+show('desktop');
+</script>
+</body>
+</html>

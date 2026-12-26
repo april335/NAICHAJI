@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d1014">
+<title>绵绵机</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="绵绵机">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<!-- 主题渐变底层：fixed 铺满视口，背景读 CSS 变量 --theme-gradient（替代 background-attachment:fixed） -->
+<div class="bg-gradient-layer" id="bgGradientLayer" aria-hidden="true"></div>
+<div class="device">
+  <div class="screen vp-scope" id="screenRoot">
+    <div class="statusbar" id="statusbar">
+      <span id="sbTime">--:--</span>
+      <div class="r">
+        <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg>
+        <svg width="15" height="12" viewBox="0 0 24 20" fill="currentColor"><path d="M12 17.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" transform="translate(-13 -8.7) scale(1.1)"/><path d="M2 6.8C6 3.2 9.6 2 12 2s6 1.2 10 4.8l-1.6 1.9C16.8 5.6 14 4.7 12 4.7s-4.8.9-8.4 4z" opacity=".85"/><path d="M5.6 11.2c2.6-2.4 4.6-3.1 6.4-3.1s3.8.7 6.4 3.1l-1.7 1.9c-2-1.9-3.3-2.4-4.7-2.4s-2.7.5-4.7 2.4z" opacity=".85"/></svg>
+        <svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="currentColor" stroke-opacity=".5"/><rect x="2" y="2" width="17" height="9" rx="2.2" fill="currentColor"/><path d="M24.5 4.4v4.2c1-.4 1.6-1.2 1.6-2.1s-.6-1.7-1.6-2.1z" fill="currentColor" fill-opacity=".5"/></svg>
+      </div>
+    </div>
+    <div class="content" id="content"></div>
+    <div class="toast" id="toast"></div>
+    <div class="mask" id="maskGeneric"><div class="dialog" id="dialogGeneric"></div></div>
+  </div>
+</div>
+<script>
+/* 全局错误捕获：启动阶段任何脚本错误直接显示在屏幕上，方便真机排查 */
+(function () {
+  function showErr(msg) {
+    var c = document.getElementById('content');
+    if (c && !c.childNodes.length) {
+      c.innerHTML = '<div style="padding:50px 20px;color:#c9372c;font-size:13px;line-height:1.8;word-break:break-all">启动异常：' + msg + '</div>';
+    }
+  }
+  window.addEventListener('error', function (e) { showErr((e.message || '未知错误') + '<br>' + (e.filename || '').split('/').pop() + ' :' + (e.lineno || '')); });
+  window.addEventListener('unhandledrejection', function (e) { var r = e.reason; showErr(String((r && (r.message || r)) || 'Promise 异常')); });
+})();
+</script>
+<script src="js/util.js"></script>
+<script src="js/appregistry.js"></script>
+<script src="js/customfont.js"></script>
+<script src="js/perf.js"></script>
+<script src="js/crypto.js"></script>
+<script src="js/prefs.js"></script>
+<script src="js/db.js"></script>
+<script src="js/media.js"></script>
+<script src="js/msgmodel.js"></script>
+<script src="js/msgmenu.js"></script>
+<script src="js/replyconfig.js"></script>
+<script src="js/rules/behavior.js"></script>
+<script src="js/apiclient.js"></script>
+<script src="js/store.js"></script>
+<script src="js/flow.js"></script>
+<script src="js/altspace.js"></script>
+<script src="js/voiceperm.js"></script>
+<script src="js/voicemodels.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/wallet.js"></script>
+<script src="js/groupcore.js"></script>
+<script src="js/beauty.js"></script>
+<script src="js/appbeauty.js"></script>
+<script src="js/clock.js"></script>
+<script src="js/chatsdata.js"></script>
+<script src="js/roledelete.js"></script>
+<script src="js/views/desktop.js"></script>
+<script src="js/views/chatapp.js"></script>
+<script src="js/commstore.js"></script>
+<script src="js/views/chatsettings.js"></script>
+<script src="js/views/forum.js"></script>
+<script src="js/lovememory.js"></script>
+<script src="js/views/love.js"></script>
+<script src="js/views/lovechat.js"></script>
+<script src="js/views/profile.js"></script>
+<script src="js/views/replylen.js"></script>
+<script src="js/chatbg.js"></script>
+<script src="js/views/chat.js"></script>
+<script src="js/views/worldtree.js"></script>
+<script src="js/views/relationnet.js"></script>
+<script src="js/views/apiconfig.js"></script>
+<script src="js/views/apilogs.js"></script>
+<script src="js/views/album.js"></script>
+<script src="js/views/peek.js"></script>
+<script src="js/views/memory.js"></script>
+<script src="js/views/settings.js"></script>
+<script src="js/views/voicesettings.js"></script>
+<script src="js/views/call.js"></script>
+<script src="js/views/beauty.js"></script>
+<script src="js/views/beautyapps.js"></script>
+<script src="js/views/personalize.js"></script>
+<script src="js/views/clockstyle.js"></script>
+<script src="js/views/identity.js"></script>
+<script src="js/views/emotion.js"></script>
+<script src="js/views/groupchat.js"></script>
+<script src="js/stagesvg.js"></script>
+<script src="js/views/offline.js"></script>
+<script src="js/app.js"></script>
+<script>
+/* 注册 Service Worker：让应用可“安装到主屏幕”并支持离线打开 */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    /* updateViaCache:'none'：sw.js 本身也不走 HTTP 缓存，改了版本号刷新即生效 */
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+      .then(function (reg) { reg.update().catch(function () {}); })
+      .catch(function () {});
+    /* 新版本接管后自动刷新一次，避免「改了代码但页面还是旧 UI」 */
+    var reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (reloaded) return;
+      reloaded = true;
+      if (sessionStorage.getItem('sw-reloaded') === '1') return;
+      sessionStorage.setItem('sw-reloaded', '1');
+      location.reload();
+    });
+  });
+}
+</script>
+</body>
+</html>

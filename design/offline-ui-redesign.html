@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>线下 · 改版 UI 提案（仅设计稿，未改代码）</title>
+<style>
+  :root{
+    --ink:#16181c; --ink2:#5b626b; --ink3:#9aa1a9;
+    --line:#e8ecf1; --card:#ffffff; --screen:#f6f7f8;
+    --blue:#7B9BD1; --blue-d:#6888bc; --blue-soft:#eef2f8; --blue-bd:#8FA8C8;
+    --green:#07c160;
+    --radius-card:14px; --radius-ctl:10px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 520px at 12% -6%, #e6edf7 0%, transparent 60%),
+      radial-gradient(760px 620px at 92% 8%, #e7f0ea 0%, transparent 55%),
+      #eef1f5;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:1280px;margin:0 auto;padding:38px 28px 70px}
+  .doc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+  .doc-head h1{font-size:26px;letter-spacing:-.01em;margin:0 0 8px}
+  .doc-head p{margin:0;color:var(--ink2);font-size:13.5px;line-height:1.7;max-width:760px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap}
+  .badge{font-size:11.5px;font-weight:600;padding:6px 11px;border-radius:999px;background:#fff;border:1px solid #e2e8f0;color:#4b5563;white-space:nowrap}
+  .badge.warn{background:#fff7ec;border-color:#f4dfc0;color:#9a6414}
+
+  .sec{margin-top:30px;background:rgba(255,255,255,.72);border:1px solid rgba(226,232,240,.9);border-radius:22px;padding:22px 22px 26px;box-shadow:0 10px 30px rgba(30,45,70,.05)}
+  .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .sec-no{font-size:11px;font-weight:800;letter-spacing:.12em;color:var(--blue-d);background:var(--blue-soft);padding:4px 9px;border-radius:999px}
+  .sec-head h2{font-size:17.5px;margin:0}
+  .sec-head .tip{font-size:12px;color:var(--ink3)}
+
+  /* ============ 状态机 / 流程 ============ */
+  .flow{display:flex;flex-direction:column;gap:14px}
+  .frow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .frow-label{font-size:11px;font-weight:700;color:var(--ink3);width:56px;flex:none;letter-spacing:.04em}
+  .fnode{font-size:12.5px;font-weight:600;color:#222a35;background:#fff;border:1px solid #dde5ef;border-radius:10px;padding:8px 12px;line-height:1.35;white-space:nowrap;box-shadow:0 1px 3px rgba(30,45,70,.05)}
+  .fnode.start{background:#eef6f0;border-color:#cfe5d6;color:#23603a}
+  .fnode.new{background:#eef2f8;border-color:var(--blue-bd);color:#2f4f7f}
+  .fnode.muted{background:#f7f8fa;color:#6b7280;border-style:dashed}
+  .fnode.end{background:#eef2f8;border-color:var(--blue-bd);color:#2f4f7f}
+  .fnode small{display:block;font-size:10.5px;font-weight:500;color:var(--ink3);margin-top:1px}
+  .farrow{color:#a9b3c2;font-size:14px;font-weight:700;padding:0 2px}
+  .fchip{font-size:10.5px;font-weight:700;background:#fff;border:1px solid #e2e8f0;border-radius:999px;padding:3px 8px;color:#5b626b}
+  .fchip.blue{background:var(--blue-soft);border-color:#c9d7ef;color:#35598f}
+
+  /* ============ 手机框 ============ */
+  .stage-row{display:flex;gap:26px;align-items:flex-start;flex-wrap:wrap}
+  .phone{width:360px;flex:none;border-radius:42px;background:#16181c;padding:10px;box-shadow:0 22px 50px rgba(18,28,48,.22), inset 0 0 0 1.5px rgba(255,255,255,.06)}
+  .screen{position:relative;width:340px;height:740px;border-radius:33px;overflow:hidden;background:var(--screen);display:flex;flex-direction:column}
+  .screen.no-flex{display:block}
+
+  /* ---- 线下主界面 ---- */
+  .scene{position:absolute;inset:0;background:
+      radial-gradient(130px 200px at 78% 20%, rgba(255,246,224,.85), transparent 68%),
+      radial-gradient(1.5px 1.5px at 16% 14%, rgba(255,255,255,.8), transparent 100%),
+      linear-gradient(180deg,#cfd8e9 0%,#dfe6f1 57%,#c9bcc2 57.4%,#b3a4a9 100%);}
+  .scene::before{content:'';position:absolute;left:34px;top:120px;width:92px;height:120px;border-radius:6px;background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.18));box-shadow:0 0 0 3px rgba(255,255,255,.35);opacity:.55}
+  .scene::after{content:'';position:absolute;right:0;bottom:0;left:0;height:322px;background:linear-gradient(180deg,transparent,rgba(26,30,42,.16) 55%,rgba(20,24,34,.42))}
+  .top-chrome{position:absolute;top:0;left:0;right:0;z-index:8;display:flex;align-items:center;justify-content:space-between;padding:12px 14px 0;color:#20283a}
+  .tc-left{display:flex;align-items:center;gap:6px}
+  .dots3{display:flex;gap:2.5px;align-items:center}
+  .dots3 i{width:4.5px;height:4.5px;border-radius:50%;background:#2c3648;display:block}
+  .tc-time{font-size:11.5px;font-weight:700;letter-spacing:.02em;color:#20283a}
+  .tc-right{display:flex;align-items:center;gap:7px}
+  .tc-icon{width:15px;height:15px;display:inline-flex;align-items:center;justify-content:center;color:#20283a}
+  .gear-btn{width:31px;height:31px;border-radius:50%;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.8);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;color:#2b3440;box-shadow:0 3px 10px rgba(25,35,55,.14);position:relative}
+  .gear-btn svg{width:16px;height:16px}
+
+  .sprite-area{position:absolute;left:0;right:0;top:64px;bottom:196px;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:4px}
+  .sprite-svg{filter:drop-shadow(0 16px 20px rgba(30,35,55,.18))}
+  .bubble-status{margin-top:6px;background:rgba(255,255,255,.93);border-radius:16px;padding:8px 15px;font-size:13.5px;font-weight:500;color:#1b222d;box-shadow:0 6px 18px rgba(25,35,55,.14);position:relative;line-height:1.4}
+  .bubble-status::after{content:'';position:absolute;left:50%;top:-5px;width:10px;height:10px;background:rgba(255,255,255,.93);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+  .bubble-status small{display:block;font-size:10px;color:var(--ink3);font-weight:500;margin-top:2px;letter-spacing:.02em}
+
+  .bottom-ui{position:absolute;left:0;right:0;bottom:0;z-index:6;padding:0 12px 12px}
+  .action-bar{display:flex;gap:6px;margin-bottom:9px}
+  .act-pill{flex:1;height:33px;border-radius:999px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:3px;white-space:nowrap;letter-spacing:-.01em}
+  .act-pill.primary{background:var(--blue);color:#fff;box-shadow:0 4px 12px rgba(90,120,170,.35)}
+  .act-pill.glass{background:rgba(255,255,255,.88);color:#28313e;border:1px solid rgba(255,255,255,.7);backdrop-filter:blur(8px)}
+  .fake-input-row{display:flex;gap:8px;align-items:center}
+  .fake-input{flex:1;height:40px;border-radius:20px;background:#fff;display:flex;align-items:center;padding:0 15px;font-size:13.5px;color:#9aa1a9;box-shadow:0 4px 14px rgba(20,28,44,.12)}
+  .send-btn{width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 4px 12px rgba(90,120,170,.35)}
+  .send-btn svg{width:17px;height:17px}
+  .home-ind{width:104px;height:4px;border-radius:2px;background:rgba(255,255,255,.78);margin:9px auto 0}
+
+  /* ---- 标注 ---- */
+  .pins-dock{width:300px;min-width:260px;flex:1;background:rgba(255,255,255,.86);border:1px solid #e5eaf2;border-radius:16px;padding:16px 18px}
+  .pins-dock h3{font-size:13.5px;margin:0 0 4px}
+  .pins-dock .sub{font-size:12px;color:var(--ink3);margin:0 0 14px;line-height:1.6}
+  .ann{display:flex;gap:9px;margin-bottom:11px;font-size:12.5px;line-height:1.65;color:#333c48}
+  .ann:last-child{margin-bottom:0}
+  .num{width:19px;height:19px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+  .ann b{font-weight:700;color:var(--ink)}
+  .pin{position:absolute;z-index:20;width:19px;height:19px;border-radius:50%;background:var(--blue);color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2.5px #fff, 0 3px 8px rgba(20,30,50,.25)}
+
+  /* ============ 向导通用 ============ */
+  .wiz-head{display:flex;align-items:center;justify-content:space-between;padding:16px 16px 8px}
+  .wiz-head .wt{font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+  .wiz-head .skip{font-size:12.5px;font-weight:600;color:#3e5f8f;background:var(--blue-soft);padding:5px 11px;border-radius:999px}
+  .wiz-head .skip.ghost{visibility:hidden}
+  .steps{display:flex;gap:5px;padding:0 16px 4px}
+  .steps i{flex:1;height:4px;border-radius:2px;background:#dfe4ec;display:block}
+  .steps i.on{background:var(--blue)}
+  .wiz-body{flex:1;overflow:hidden;padding:8px 16px 8px}
+  .wiz-h2{font-size:19px;font-weight:700;letter-spacing:-.01em;margin:8px 0 4px}
+  .wiz-sub{font-size:12px;color:#8b93a0;line-height:1.6;margin:0 0 14px}
+  .wiz-foot{padding:10px 16px 16px;border-top:1px solid #edf0f5;background:rgba(246,247,248,.95)}
+  .btn{height:44px;border-radius:999px;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:5px;border:0;padding:0 18px;letter-spacing:.01em}
+  .btn.primary{background:var(--blue);color:#fff;box-shadow:0 5px 14px rgba(95,125,175,.28)}
+  .btn.ghost{background:#fff;color:#2b3440;border:1px solid #e0e6ef}
+  .btn.block{width:100%}
+  .btn-row{display:flex;gap:9px}
+  .btn-row .btn{flex:1}
+  .wiz-hint{font-size:11px;color:var(--ink3);text-align:center;margin-top:9px;line-height:1.5}
+
+  /* Step1 立绘槽位 */
+  .outfit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .outfit-card{background:#fff;border:1px solid #edf0f5;border-radius:14px;padding:8px 8px 9px;box-shadow:0 2px 8px rgba(25,35,55,.04)}
+  .outfit-thumb{height:86px;border-radius:10px;background:linear-gradient(160deg,#eef2f8,#e2e8f1);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;position:relative}
+  .outfit-thumb svg{display:block;margin-bottom:-4px}
+  .outfit-thumb.empty{background:#f8f9fb;border:1px dashed #c8d1de;box-shadow:inset 0 0 0 3px #fff;align-items:center;color:#8e98a8;font-size:11px;line-height:1.4;text-align:center}
+  .outfit-thumb.empty b{display:block;font-size:20px;font-weight:300;color:#9aa6b8;line-height:1}
+  .outfit-meta{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:0 1px}
+  .outfit-meta .nm{font-size:13px;font-weight:700;color:#1f2733;line-height:1.2}
+  .outfit-meta .nm small{display:block;font-size:10.5px;font-weight:500;color:var(--ink3);margin-top:2px}
+  .btn-mini{font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:var(--blue-soft);color:#35598f;border:0;white-space:nowrap}
+  .btn-mini.solid{background:var(--blue);color:#fff}
+
+  /* Step2 背景 */
+  .tri-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .bg-tile{position:relative;background:#fff;border:1.5px solid #edf0f5;border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(25,35,55,.04)}
+  .bg-tile.on{border-color:var(--blue);box-shadow:0 0 0 2.5px rgba(123,155,209,.22)}
+  .bg-thumb{height:74px;position:relative}
+  .bg-thumb.b-default{background:linear-gradient(165deg,#d9e4f2,#eef1f5 52%,#e3ebe6)}
+  .bg-thumb.b-night{background:linear-gradient(170deg,#1c2438,#2b3452 55%,#3d3f5c)}
+  .bg-thumb.b-night::before{content:'';position:absolute;right:14px;top:12px;width:11px;height:11px;border-radius:50%;background:#f4e7bd;box-shadow:-3px -2px 0 0 #2b3452 inset, 0 0 12px rgba(244,231,189,.7)}
+  .bg-thumb.b-night::after{content:'';position:absolute;left:16px;top:14px;width:2.5px;height:2.5px;border-radius:50%;background:#cfd8f2;box-shadow:10px 8px 0 0 #aab8dd, 22px 2px 0 0 #cfd8f2, 6px 20px 0 0 rgba(207,216,242,.6)}
+  .bg-thumb.b-custom{background:#f5f7fa;border-bottom:1px dashed #d2dae6;display:flex;align-items:center;justify-content:center;color:#93a0b3;font-size:24px;font-weight:300}
+  .bg-tile .lab{display:block;text-align:center;font-size:12px;font-weight:700;color:#2b3440;padding:7px 0 8px}
+  .tick{position:absolute;right:6px;top:6px;width:16px;height:16px;border-radius:50%;background:var(--blue);color:#fff;font-size:10px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px #fff}
+  .up-row{display:flex;align-items:center;gap:9px;margin-top:12px}
+  .up-btn{flex:none;display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 13px;border-radius:999px;background:#fff;border:1px solid #dfe6ef;font-size:12px;font-weight:600;color:#2b3440}
+  .up-btn svg{width:14px;height:14px}
+  .up-tip{font-size:10.5px;color:var(--ink3);line-height:1.45}
+  .ai-block{margin-top:14px}
+  .ai-block .ai-t{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#3d4857;margin-bottom:7px}
+  .ai-block .ai-t::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--blue)}
+  .ta-card{background:#fff;border:1px solid #e6ebf3;border-radius:12px;padding:9px 10px}
+  .ta-fake{font-size:12.5px;color:#98a1ae;line-height:1.55;min-height:38px}
+  .ta-fake.filled{color:#2b3440}
+  .ta-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+  .ta-count{font-size:10px;color:#a7afbb}
+  .gen-btn{display:inline-flex;align-items:center;gap:4px;height:28px;padding:0 12px;border-radius:999px;background:var(--blue-soft);color:#35598f;font-size:11.5px;font-weight:700;border:0}
+  .gen-btn svg{width:12px;height:12px}
+  .ai-note{font-size:10.5px;color:var(--ink3);line-height:1.55;margin-top:7px}
+
+  /* Step3 确认 */
+  .confirm-preview{position:relative;height:292px;border-radius:16px;overflow:hidden;box-shadow:0 12px 28px rgba(25,35,60,.16);background:
+      radial-gradient(110px 170px at 78% 22%, rgba(255,246,224,.85), transparent 68%),
+      linear-gradient(180deg,#cfd8e9 0%,#dfe6f1 57%,#c9bcc2 57.4%,#b3a4a9 100%);}
+  .confirm-preview::after{content:'';position:absolute;inset:auto 0 0 0;height:130px;background:linear-gradient(180deg,transparent,rgba(20,24,34,.34))}
+  .cp-stack{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:16px;z-index:2}
+  .cp-bubble{margin-top:4px;background:rgba(255,255,255,.94);border-radius:13px;padding:6px 13px;font-size:12px;font-weight:500;color:#1b222d;box-shadow:0 5px 14px rgba(25,35,55,.15);position:relative}
+  .cp-bubble::after{content:'';position:absolute;left:50%;top:-4px;width:8px;height:8px;background:rgba(255,255,255,.94);transform:translateX(-50%) rotate(45deg);border-radius:2px}
+  .summary{margin-top:14px;background:#fff;border:1px solid #edf0f5;border-radius:14px;overflow:hidden}
+  .sum-row{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-size:12.5px}
+  .sum-row + .sum-row{border-top:1px solid #f0f3f7}
+  .sum-row .k{color:var(--ink3);font-weight:600}
+  .sum-row .v{color:#1f2733;font-weight:700;display:flex;align-items:center;gap:6px}
+  .sum-row .v em{font-style:normal;width:14px;height:14px;border-radius:4px;background:linear-gradient(160deg,#eef2f8,#dbe4f0);display:inline-block;border:1px solid #dbe3ee}
+  .sum-row .edit{font-size:11px;color:#3e5f8f;font-weight:600}
+
+  /* ============ 浮层 / 底部弹层 ============ */
+  .scene-lite{position:absolute;inset:0;background:
+      radial-gradient(120px 190px at 78% 20%, rgba(255,246,224,.85), transparent 68%),
+      linear-gradient(180deg,#cfd8e9 0%,#dfe6f1 57%,#c9bcc2 57.4%,#b3a4a9 100%);}
+  .dim{position:absolute;inset:0;background:rgba(14,19,30,.46);z-index:3}
+  .ghost-sprite{position:absolute;left:50%;bottom:46%;transform:translateX(-50%);opacity:.55;z-index:2;filter:blur(.4px)}
+  .sheet{position:absolute;left:0;right:0;bottom:0;z-index:5;background:#f7f8fa;border-radius:22px 22px 0 0;padding:8px 14px 14px;box-shadow:0 -12px 36px rgba(10,16,28,.25);display:flex;flex-direction:column;max-height:88%}
+  .grab{width:36px;height:4px;border-radius:2px;background:#cfd6e1;margin:0 auto 9px;flex:none}
+  .sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex:none}
+  .sheet-head .st{font-size:16px;font-weight:700;letter-spacing:-.01em}
+  .sheet-head .x{width:27px;height:27px;border-radius:50%;background:#ebeef4;color:#5b626b;font-size:15px;display:flex;align-items:center;justify-content:center;font-weight:500}
+  .opt-list{display:flex;flex-direction:column;gap:7px;overflow:hidden}
+  .opt{background:#fff;border:1.5px solid #edf0f5;border-radius:14px;padding:9px 10px}
+  .opt.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(123,155,209,.18)}
+  .opt-top{display:flex;align-items:center;gap:8px}
+  .radio{width:16px;height:16px;border-radius:50%;border:1.5px solid #b8c2d0;flex:none;position:relative}
+  .opt.on .radio{border-color:var(--blue)}
+  .opt.on .radio::after{content:'';position:absolute;inset:2.5px;border-radius:50%;background:var(--blue)}
+  .opt-nm{font-size:12.5px;font-weight:700;color:#1f2733;flex:1}
+  .opt-nm small{display:block;font-size:10px;font-weight:500;color:var(--ink3);margin-top:1px}
+  .opt-extra{margin-top:8px}
+  .cur-thumb{width:46px;height:46px;border-radius:9px;border:1px solid #e2e8f0;background:linear-gradient(160deg,#e9eef7,#d6e0ee);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
+  .up-mini{height:29px;padding:0 12px;border-radius:999px;background:var(--blue-soft);color:#35598f;font-size:11.5px;font-weight:700;border:0}
+  .thumbs{display:flex;gap:7px}
+  .tchip{flex:1;border:1.5px solid #edf0f5;border-radius:10px;overflow:hidden;background:#fff;text-align:center;font-size:10.5px;font-weight:600;color:#4b5560}
+  .tchip .tt{height:44px;background:linear-gradient(160deg,#eef2f8,#e0e7f1)}
+  .tchip.t2 .tt{background:linear-gradient(160deg,#f1ecf6,#e4dbee)}
+  .tchip.t3 .tt{background:linear-gradient(160deg,#e9f2e9,#d9e8dc)}
+  .tchip span{display:block;padding:4px 0 5px}
+  .tchip.on{border-color:var(--blue);box-shadow:0 0 0 2px rgba(123,155,209,.2)}
+  .tchip.on span{color:#2f4f7f}
+  .ai-mini{margin-top:6px}
+  .ta-mini{height:42px;border-radius:10px;border:1px solid #e6ebf3;background:#f8f9fb;padding:7px 9px;font-size:11.5px;color:#98a1ae;line-height:1.5}
+  .ta-mini.filled{color:#2b3440}
+  .opt-foot{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+  .sheet-foot{margin-top:10px;flex:none}
+
+  /* 选衣选景 */
+  .sel-block{margin-top:2px}
+  .sel-block + .sel-block{margin-top:13px}
+  .sel-k{font-size:11px;font-weight:700;color:#6b7481;letter-spacing:.04em;margin-bottom:7px}
+  .chip-row{display:flex;gap:7px;flex-wrap:wrap}
+  .chip-pill{height:32px;padding:0 13px;border-radius:999px;border:1.5px solid #e3e9f1;background:#fff;font-size:12px;font-weight:600;color:#3c4756;display:inline-flex;align-items:center;gap:4px}
+  .chip-pill.on{border-color:var(--blue);background:var(--blue-soft);color:#2f4f7f}
+  .chip-pill.dash{border-style:dashed;color:#7f8a98}
+  .sheet-note{font-size:10.5px;color:var(--ink3);line-height:1.55;margin-top:10px}
+  .link-line{text-align:center;font-size:11.5px;color:#3e5f8f;font-weight:600;margin-top:9px}
+
+  /* ============ 表格 ============ */
+  .tbl{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px;background:#fff;border:1px solid #e6ebf3;border-radius:14px;overflow:hidden}
+  .tbl th{background:#f4f6fa;color:#3b4552;font-size:11.5px;text-align:left;padding:10px 13px;font-weight:700;border-bottom:1px solid #e6ebf3;white-space:nowrap}
+  .tbl td{padding:11px 13px;vertical-align:top;line-height:1.65;color:#333c48;border-bottom:1px solid #eff2f6}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl td:first-child{font-weight:600;color:#1f2733;width:24%}
+  .tbl td:nth-child(2){width:26%}
+  .tbl .tag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:999px;padding:2px 8px;margin:1px 3px 1px 0;white-space:nowrap}
+  .tag.keep{background:#eef6f0;color:#23603a}
+  .tag.change{background:var(--blue-soft);color:#35598f}
+  .tag.new{background:#fff3e2;color:#8a5a12}
+  .tag.tbd{background:#f1edf8;color:#57418c}
+  .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#5b626b;margin-top:12px}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+  .ui-list{margin:0;padding-left:18px;font-size:12.5px;line-height:1.8;color:#333c48}
+  .ui-list li b{color:var(--ink)}
+  .decision{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:14px}
+  .dc{background:#fff;border:1px solid #e6ebf3;border-radius:14px;padding:13px 15px;font-size:12.5px;line-height:1.7;color:#333c48}
+  .dc b{display:block;font-size:13px;color:#1f2733;margin-bottom:3px}
+  .dc .q{display:inline-block;font-size:10.5px;font-weight:700;background:#f1edf8;color:#57418c;padding:2px 7px;border-radius:999px;margin-bottom:6px}
+  .dc .q.ok{background:#eef6f0;color:#23603a}
+  .dc .rec{color:#35598f;font-weight:600}
+  @media (max-width:1080px){
+    .page{padding:24px 14px 50px}
+    .pins-dock{width:100%}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- ============ 标题 ============ -->
+  <div class="doc-head">
+    <div>
+      <h1>线下 · 改版 UI 提案</h1>
+      <p>流程改为「线上零配置，进入线下时才按需设置」：首次转线下未配置时弹 3 步向导，已配置则快捷选衣选景后进入；设置入口收进线下主界面右上角 ⚙。本稿只做界面与流程设计，<b>未修改任何 app/ 源码</b>，样式沿用当前默认主题（暖墨白心）的色板、圆角与字阶。</p>
+    </div>
+    <div class="badges">
+      <span class="badge">2026-12-21 · 设计稿 v1</span>
+      <span class="badge">仅 UI / 流程 · 无代码改动</span>
+      <span class="badge warn">4 处待拍板（见文末）</span>
+    </div>
+  </div>
+
+  <!-- ============ 01 状态机 ============ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">01</span>
+      <h2>改后的状态流转</h2>
+      <span class="tip">蓝色节点 = 本次新增的界面；绿色 = 线上既有流程保持不变</span>
+    </div>
+    <div class="flow">
+      <div class="frow">
+        <span class="frow-label">线上</span>
+        <div class="fnode start">线上对话（照常跑）<small>无任何预设 / 不弹首次引导</small></div>
+        <span class="farrow">→</span>
+        <div class="fchip blue">转线下触发</div>
+        <span class="farrow">→</span>
+        <div class="fnode">判断 setupDone</div>
+      </div>
+      <div class="frow">
+        <span class="frow-label">未设置</span>
+        <div class="fchip">setupDone = false</div>
+        <span class="farrow">→</span>
+        <div class="fnode new">设置向导 · 1/3 立绘槽位</div>
+        <span class="farrow">→</span>
+        <div class="fnode new">2/3 背景</div>
+        <span class="farrow">→</span>
+        <div class="fnode new">3/3 确认</div>
+        <span class="farrow">→</span>
+        <div class="fnode">完成 / 跳过<small>写入 setupDone = true · 跳过用默认占位</small></div>
+        <span class="farrow">→</span>
+        <div class="fnode end">线下主界面</div>
+      </div>
+      <div class="frow">
+        <span class="frow-label">已设置</span>
+        <div class="fchip">setupDone = true</div>
+        <span class="farrow">→</span>
+        <div class="fnode new">选衣选景 <small>快捷浮层（本稿补充，待确认）</small></div>
+        <span class="farrow">→</span>
+        <div class="fnode end">线下主界面</div>
+      </div>
+      <div class="frow">
+        <span class="frow-label">线下内</span>
+        <div class="fnode end">线下主界面</div>
+        <span class="farrow">→</span>
+        <div class="fchip">⚙</div>
+        <span class="farrow">→</span>
+        <div class="fnode new">设置向导（可跳步修改）</div>
+        <span class="farrow">→</span>
+        <div class="fnode muted">完成 → 回到线下主界面</div>
+      </div>
+      <div class="frow">
+        <span class="frow-label"></span>
+        <div class="fnode end">线下主界面</div>
+        <span class="farrow">→</span>
+        <div class="fchip">换衣服 / 换背景</div>
+        <span class="farrow">→</span>
+        <div class="fnode new">换参考图选择器（浮层）</div>
+        <span class="farrow">→</span>
+        <div class="fnode muted">确定后回主界面</div>
+      </div>
+      <div class="frow">
+        <span class="frow-label"></span>
+        <div class="fnode end">线下主界面</div>
+        <span class="farrow">→</span>
+        <div class="fchip">回线上</div>
+        <span class="farrow">→</span>
+        <div class="fnode start">回到原线上对话</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 02 线下主界面 ============ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">02</span>
+      <h2>线下主界面（带 ⚙ 设置入口）</h2>
+      <span class="tip">340 × 740 逻辑屏 · 背景图铺满 + 角色立绘居中 + 状态气泡 + 底部操作条与输入栏</span>
+    </div>
+    <div class="stage-row">
+      <div class="phone">
+        <div class="screen">
+          <div class="scene"></div>
+
+          <div class="top-chrome">
+            <div class="tc-left">
+              <span class="dots3"><i></i><i></i><i></i></span>
+              <span class="tc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9.5a12 12 0 0116 0"/><path d="M7 13a8 8 0 0110 0"/><circle cx="12" cy="17.5" r="1.2" fill="currentColor" stroke="none"/></svg>
+              </span>
+            </div>
+            <div class="tc-right">
+              <span class="tc-time">23:40</span>
+              <span class="tc-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="15" height="8" rx="2"/><rect x="5" y="10" width="9" height="4" rx="1" fill="currentColor" stroke="none"/><path d="M20.5 11v2" stroke-linecap="round"/></svg>
+              </span>
+              <span class="gear-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1.08-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.14.6.66 1.07 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+              </span>
+            </div>
+          </div>
+
+          <div class="sprite-area">
+            <!-- 角色立绘占位（真实实现为透明 PNG 立绘；此处为设计稿剪影） -->
+            <svg class="sprite-svg" width="168" height="300" viewBox="0 0 168 300" aria-label="角色立绘占位">
+              <defs>
+                <linearGradient id="gHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c465c"/><stop offset="1" stop-color="#2b3245"/></linearGradient>
+                <linearGradient id="gCoat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fc"/><stop offset="1" stop-color="#dbe5f3"/></linearGradient>
+                <linearGradient id="gSkirt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aebbd2"/><stop offset="1" stop-color="#8e9dba"/></linearGradient>
+              </defs>
+              <ellipse cx="84" cy="290" rx="52" ry="8" fill="rgba(30,38,58,.25)"/>
+              <!-- 腿 -->
+              <rect x="70" y="214" width="11" height="66" rx="5.5" fill="#f0d3c2"/>
+              <rect x="87" y="214" width="11" height="66" rx="5.5" fill="#f0d3c2"/>
+              <rect x="66" y="276" width="18" height="10" rx="5" fill="#39435a"/>
+              <rect x="84" y="276" width="18" height="10" rx="5" fill="#39435a"/>
+              <!-- 裙 -->
+              <path d="M60 178h48l10 52H50z" fill="url(#gSkirt)"/>
+              <!-- 大衣 / 常服 -->
+              <path d="M58 108c0-14 11-24 26-24s26 10 26 24l6 76c-10 6-22 9-32 9s-22-3-32-9z" fill="url(#gCoat)"/>
+              <path d="M84 86v106" stroke="#c6d3e6" stroke-width="2"/>
+              <path d="M70 96l14 12 14-12" fill="none" stroke="#cbd7e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- 手臂 -->
+              <path d="M60 112c-9 2-15 9-16 22l-3 34c6 3 12 2 15-3l6-38z" fill="#eef3fa"/>
+              <path d="M108 112c9 2 15 9 16 22l3 34c-6 3-12 2-15-3l-6-38z" fill="#eef3fa"/>
+              <circle cx="45" cy="168" r="7" fill="#f0d3c2"/>
+              <circle cx="123" cy="168" r="7" fill="#f0d3c2"/>
+              <!-- 脖子/头 -->
+              <rect x="77" y="72" width="14" height="16" rx="6" fill="#ecd0bf"/>
+              <ellipse cx="84" cy="56" rx="24" ry="27" fill="#f6dccb"/>
+              <!-- 长发 -->
+              <path d="M58 56c0-19 11-32 26-32s26 13 26 32c0 6-2 10-3 14 2 16-1 30-7 44-3-4-4-14-3-24-4 5-8 8-13 9 3-5 4-10 3-15-7 5-15 5-22 1 1 5 0 10-2 14-2-10-4-20-3-29-1-4-2-8-2-14z" fill="url(#gHair)"/>
+              <!-- 五官（简笔） -->
+              <path d="M74 56c2-1.6 4.6-1.6 6.4 0M87.6 56c1.8-1.6 4.4-1.6 6.4 0" fill="none" stroke="#3d3342" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="77.4" cy="61.5" r="1.9" fill="#2f374a"/>
+              <circle cx="90.6" cy="61.5" r="1.9" fill="#2f374a"/>
+              <path d="M81 70c2 1.4 4 1.4 6 0" fill="none" stroke="#c88e86" stroke-width="1.8" stroke-linecap="round"/>
+              <ellipse cx="70" cy="68" rx="4" ry="2.4" fill="rgba(240,150,150,.35)"/>
+              <ellipse cx="98" cy="68" rx="4" ry="2.4" fill="rgba(240,150,150,.35)"/>
+            </svg>
+            <div class="bubble-status">有点困了…<small>角色状态 · 可随对话变化</small></div>
+          </div>
+
+          <div class="bottom-ui">
+            <div class="action-bar">
+              <span class="act-pill primary">说句话</span>
+              <span class="act-pill glass">换衣服</span>
+              <span class="act-pill glass">换背景</span>
+              <span class="act-pill glass">回线上</span>
+            </div>
+            <div class="fake-input-row">
+              <div class="fake-input">输入…</div>
+              <span class="send-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 8 6 8z" fill="currentColor" stroke="none"/></svg>
+              </span>
+            </div>
+            <div class="home-ind"></div>
+          </div>
+
+          <span class="pin" style="right:14px;top:38px">1</span>
+          <span class="pin" style="left:50%;margin-left:66px;top:452px">2</span>
+          <span class="pin" style="left:118px;top:600px">3</span>
+          <span class="pin" style="left:198px;top:600px">4</span>
+          <span class="pin" style="right:58px;top:600px">5</span>
+        </div>
+      </div>
+      <div class="pins-dock">
+        <h3>这一屏的改动要点</h3>
+        <p class="sub">沿用现有线下页的 .ol-bg 背景层与 .ol-inputbar 输入栏结构，但把「主界面」独立为线下落脚点：立绘 + 状态 + 操作条，设置不再占页面卡片。</p>
+        <div class="ann"><span class="num">1</span><span><b>⚙ 设置入口</b>：固定在右上角 31px 玻璃圆钮，叠在背景上不占导航高度；点击进入 3 步向导，可跳步修改任一设置，完成/返回都回到这一屏。</span></div>
+        <div class="ann"><span class="num">2</span><span><b>状态气泡</b>：贴近立绘下方的白色浮签，读角色当前状态文案（如「有点困了…」），随对话/时间更新；不遮挡立绘主体。</span></div>
+        <div class="ann"><span class="num">3</span><span><b>换衣服</b>：打开「换参考图选择器」，选中槽位切换当前立绘（立绘随服装变化）。</span></div>
+        <div class="ann"><span class="num">4</span><span><b>换背景</b>：切本场背景（默认/夜晚/自定义），与向导里的「默认背景」是全局与本场的关系，见文末待拍板①。</span></div>
+        <div class="ann"><span class="num">5</span><span><b>回线上</b>：直接退回原线上对话；线下状态保留，下次转线下直接续上（已 setupDone 则走选衣选景）。</span></div>
+        <div class="ann" style="padding-top:10px;border-top:1px dashed #e2e8f0;color:#5b626b"><b>「说句话」/ 输入发送</b>：聚焦底部输入栏，发送后消息进入对话层。建议保留现有 offlineChat 承担完整聊天记录、图片、礼物面板；主界面只做「在场」轻交互——是否采用见待拍板②。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 03 设置向导 ============ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">03</span>
+      <h2>设置向导 · 首次转线下（未设置时）</h2>
+      <span class="tip">标题「线下设置 · N/3」+ 右上角「跳过」；底部主按钮推进；每步都允许直接跳过（用默认占位）</span>
+    </div>
+    <div class="stage-row">
+
+      <!-- Step 1 -->
+      <div class="phone">
+        <div class="screen">
+          <div class="wiz-head"><span class="wt">线下设置 · 1/3</span><span class="skip">跳过</span></div>
+          <div class="steps"><i class="on"></i><i></i><i></i></div>
+          <div class="wiz-body">
+            <div class="wiz-h2">给角色准备几套衣服</div>
+            <p class="wiz-sub">点「更换」换该套服装的参考图；之后再进 ⚙ 也能随时改。</p>
+            <div class="outfit-grid">
+              <div class="outfit-card">
+                <div class="outfit-thumb">
+                  <svg width="52" height="78" viewBox="0 0 52 78"><ellipse cx="26" cy="74" rx="16" ry="3" fill="rgba(40,50,70,.12)"/><path d="M16 34c0-8 4.5-13 10-13s10 5 10 13l2 20c-3.6 2-7.6 3-12 3s-8.4-1-12-3z" fill="#f7faff" stroke="#c6d3e6" stroke-width="1.2"/><path d="M26 22v28" stroke="#c6d3e6" stroke-width="1.2"/><rect x="22" y="8" width="8" height="8" rx="3" fill="#ecd0bf"/><ellipse cx="26" cy="6" rx="8" ry="7.5" fill="#f6dccb"/><path d="M18 5c0-5 3-8.5 8-8.5S34 0 34 5c-1 2-2 4-3 5.5-1.5-.5-3-1.5-4-3-2 1.5-4 2.5-6 2.5-.6-1.5-2-3-3-5z" fill="#3c465c"/></svg>
+                </div>
+                <div class="outfit-meta"><div class="nm">常服<small>白衬衫</small></div><span class="btn-mini">更换</span></div>
+              </div>
+              <div class="outfit-card">
+                <div class="outfit-thumb">
+                  <svg width="52" height="78" viewBox="0 0 52 78"><ellipse cx="26" cy="74" rx="16" ry="3" fill="rgba(40,50,70,.12)"/><path d="M15 36c0-9 5-14 11-14s11 5 11 14l1 18c-4 2.6-8 4-12 4s-8-1.4-12-4z" fill="#e6e1f4" stroke="#c9bfe4" stroke-width="1.2"/><path d="M21 22c-2 3-2.6 6-2.4 9M31 22c2 3 2.6 6 2.4 9" stroke="#c9bfe4" stroke-width="1.2" fill="none"/><rect x="22" y="8" width="8" height="8" rx="3" fill="#ecd0bf"/><ellipse cx="26" cy="6" rx="8" ry="7.5" fill="#f6dccb"/><path d="M18 5c0-5 3-8.5 8-8.5S34 0 34 5c-1 2-2 4-3 5.5-1.5-.5-3-1.5-4-3-2 1.5-4 2.5-6 2.5-.6-1.5-2-3-3-5z" fill="#3c465c"/></svg>
+                </div>
+                <div class="outfit-meta"><div class="nm">睡衣<small>棉质</small></div><span class="btn-mini">更换</span></div>
+              </div>
+              <div class="outfit-card">
+                <div class="outfit-thumb">
+                  <svg width="52" height="78" viewBox="0 0 52 78"><ellipse cx="26" cy="74" rx="16" ry="3" fill="rgba(40,50,70,.12)"/><path d="M17 34c0-8 4-12 9-12s9 4 9 12l2 20c-3.4 2-7 3-11 3s-7.6-1-11-3z" fill="#e4f0e2" stroke="#bcd6bc" stroke-width="1.2"/><path d="M19 43h14M19 49h14" stroke="#bcd6bc" stroke-width="1" opacity=".7"/><rect x="22" y="8" width="8" height="8" rx="3" fill="#ecd0bf"/><ellipse cx="26" cy="6" rx="8" ry="7.5" fill="#f6dccb"/><path d="M18 5c0-5 3-8.5 8-8.5S34 0 34 5c-1 2-2 4-3 5.5-1.5-.5-3-1.5-4-3-2 1.5-4 2.5-6 2.5-.6-1.5-2-3-3-5z" fill="#3c465c"/></svg>
+                </div>
+                <div class="outfit-meta"><div class="nm">春夏<small>轻薄</small></div><span class="btn-mini">更换</span></div>
+              </div>
+              <div class="outfit-card">
+                <div class="outfit-thumb empty"><div><b>＋</b>未设置<br>默认占位</div></div>
+                <div class="outfit-meta"><div class="nm">秋冬<small>厚外套</small></div><span class="btn-mini solid">更换</span></div>
+              </div>
+            </div>
+            <p class="wiz-hint" style="text-align:left;margin-top:12px">槽位固定 4 个：常服 / 睡衣 / 春夏 / 秋冬。没设置的槽位用默认剪影占位，不影响后续进入线下。</p>
+          </div>
+          <div class="wiz-foot">
+            <div class="btn primary block">下一步 →</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="phone">
+        <div class="screen">
+          <div class="wiz-head"><span class="wt">线下设置 · 2/3</span><span class="skip">跳过</span></div>
+          <div class="steps"><i class="on"></i><i class="on"></i><i></i></div>
+          <div class="wiz-body">
+            <div class="wiz-h2">选一个默认背景</div>
+            <p class="wiz-sub">之后在主界面「换背景」可随时换；这里定的是默认值。</p>
+            <div class="tri-grid">
+              <div class="bg-tile on"><span class="tick">✓</span><div class="bg-thumb b-default"></div><span class="lab">默认</span></div>
+              <div class="bg-tile"><div class="bg-thumb b-night"></div><span class="lab">夜晚</span></div>
+              <div class="bg-tile"><div class="bg-thumb b-custom">＋</div><span class="lab">自定义</span></div>
+            </div>
+            <div class="up-row">
+              <span class="up-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="M4 18l5-5 4 4 3-3 4 4"/></svg>
+                上传图片
+              </span>
+              <span class="up-tip">从相册选图 · 自动压缩<br>选了自定义后显示缩略图</span>
+            </div>
+            <div class="ai-block">
+              <div class="ai-t">让 AI 生成</div>
+              <div class="ta-card">
+                <div class="ta-fake">描述场景，如“凌晨便利店门口”</div>
+                <div class="ta-foot"><span class="ta-count">0 / 60</span><span class="gen-btn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z" opacity=".65"/></svg>生成</span></div>
+              </div>
+              <p class="ai-note">生成使用「更多设置」里已选的生图 API，与换参考图共用同一套；生成结果点选即应用。</p>
+            </div>
+          </div>
+          <div class="wiz-foot">
+            <div class="btn-row"><span class="btn ghost">← 上一步</span><span class="btn primary">下一步 →</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="phone">
+        <div class="screen">
+          <div class="wiz-head"><span class="wt">线下设置 · 3/3</span><span class="skip ghost">跳过</span></div>
+          <div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+          <div class="wiz-body">
+            <div class="wiz-h2" style="margin-top:2px">就这样进入线下？</div>
+            <p class="wiz-sub">确认预览无误就完成；想改哪项点对应行的「修改」跳回对应步骤。</p>
+            <div class="confirm-preview">
+              <div class="cp-stack">
+                <svg width="126" height="225" viewBox="0 0 168 300" aria-label="角色立绘预览">
+                  <defs>
+                    <linearGradient id="cHair" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3c465c"/><stop offset="1" stop-color="#2b3245"/></linearGradient>
+                    <linearGradient id="cCoat" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fc"/><stop offset="1" stop-color="#dbe5f3"/></linearGradient>
+                  </defs>
+                  <ellipse cx="84" cy="290" rx="52" ry="8" fill="rgba(30,38,58,.22)"/>
+                  <rect x="70" y="214" width="11" height="66" rx="5.5" fill="#f0d3c2"/><rect x="87" y="214" width="11" height="66" rx="5.5" fill="#f0d3c2"/>
+                  <rect x="66" y="276" width="18" height="10" rx="5" fill="#39435a"/><rect x="84" y="276" width="18" height="10" rx="5" fill="#39435a"/>
+                  <path d="M60 178h48l10 52H50z" fill="#8e9dba"/>
+                  <path d="M58 108c0-14 11-24 26-24s26 10 26 24l6 76c-10 6-22 9-32 9s-22-3-32-9z" fill="url(#cCoat)"/>
+                  <path d="M84 86v106" stroke="#c6d3e6" stroke-width="2"/>
+                  <path d="M70 96l14 12 14-12" fill="none" stroke="#cbd7e9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M60 112c-9 2-15 9-16 22l-3 34c6 3 12 2 15-3l6-38z" fill="#eef3fa"/><path d="M108 112c9 2 15 9 16 22l3 34c-6 3-12 2-15-3l-6-38z" fill="#eef3fa"/>
+                  <circle cx="45" cy="168" r="7" fill="#f0d3c2"/><circle cx="123" cy="168" r="7" fill="#f0d3c2"/>
+                  <rect x="77" y="72" width="14" height="16" rx="6" fill="#ecd0bf"/>
+                  <ellipse cx="84" cy="56" rx="24" ry="27" fill="#f6dccb"/>
+                  <path d="M58 56c0-19 11-32 26-32s26 13 26 32c0 6-2 10-3 14 2 16-1 30-7 44-3-4-4-14-3-24-4 5-8 8-13 9 3-5 4-10 3-15-7 5-15 5-22 1 1 5 0 10-2 14-2-10-4-20-3-29-1-4-2-8-2-14z" fill="url(#cHair)"/>
+                  <path d="M74 56c2-1.6 4.6-1.6 6.4 0M87.6 56c1.8-1.6 4.4-1.6 6.4 0" fill="none" stroke="#3d3342" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="77.4" cy="61.5" r="1.9" fill="#2f374a"/><circle cx="90.6" cy="61.5" r="1.9" fill="#2f374a"/>
+                  <path d="M81 70c2 1.4 4 1.4 6 0" fill="none" stroke="#c88e86" stroke-width="1.8" stroke-linecap="round"/>
+                  <ellipse cx="70" cy="68" rx="4" ry="2.4" fill="rgba(240,150,150,.35)"/><ellipse cx="98" cy="68" rx="4" ry="2.4" fill="rgba(240,150,150,.35)"/>
+                </svg>
+                <div class="cp-bubble">有点困了…</div>
+              </div>
+            </div>
+            <div class="summary">
+              <div class="sum-row"><span class="k">服装</span><span class="v"><em></em>常服<span class="edit">修改</span></span></div>
+              <div class="sum-row"><span class="k">背景</span><span class="v"><em></em>默认<span class="edit">修改</span></span></div>
+            </div>
+            <p class="wiz-hint" style="margin-top:12px;text-align:left">点「完成」后写入 setupDone = true，直接进入线下主界面；之后从主界面右上角 ⚙ 回来修改时，不再强制重走全部步骤。</p>
+          </div>
+          <div class="wiz-foot">
+            <div class="btn-row"><span class="btn ghost">← 上一步</span><span class="btn primary">完成</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ 04 换参考图选择器 ============ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">04</span>
+      <h2>换参考图选择器（浮层）</h2>
+      <span class="tip">底部弹层盖在主场面前；四选一单选：沿用当前图 / 上传图片 / 选预设 / 让 AI 生成</span>
+    </div>
+    <div class="stage-row">
+      <div class="phone">
+        <div class="screen no-flex">
+          <div class="scene-lite"></div>
+          <div class="ghost-sprite">
+            <svg width="110" height="196" viewBox="0 0 168 300"><ellipse cx="84" cy="290" rx="50" ry="7" fill="rgba(30,38,58,.22)"/><rect x="70" y="214" width="11" height="66" rx="5.5" fill="#f0d3c2"/><rect x="87" y="214" width="11" height="66" rx="5.5" fill="#f0d3c2"/><path d="M60 178h48l10 46H50z" fill="#8e9dba"/><path d="M58 108c0-14 11-24 26-24s26 10 26 24l6 76c-10 6-22 9-32 9s-22-3-32-9z" fill="#e9eff9"/><rect x="77" y="72" width="14" height="16" rx="6" fill="#ecd0bf"/><ellipse cx="84" cy="56" rx="24" ry="27" fill="#f6dccb"/><path d="M58 56c0-19 11-32 26-32s26 13 26 32c0 14-4 30-10 42-3-4-4-14-3-24-4 5-8 8-13 9 3-5 4-10 3-15-7 5-15 5-22 1 1 5 0 10-2 14-2-10-4-20-3-29-1-4-2-8-2-14z" fill="#323b52"/><circle cx="77.4" cy="61.5" r="1.9" fill="#2f374a"/><circle cx="90.6" cy="61.5" r="1.9" fill="#2f374a"/></svg>
+          </div>
+          <div class="dim"></div>
+          <div class="sheet">
+            <div class="grab"></div>
+            <div class="sheet-head"><span class="st">换参考图</span><span class="x">×</span></div>
+            <div class="opt-list">
+              <div class="opt">
+                <div class="opt-top"><span class="radio"></span><span class="opt-nm">沿用当前图<small>保持现在的参考图不变</small></span>
+                  <span class="cur-thumb"><svg width="26" height="38" viewBox="0 0 52 78"><path d="M16 34c0-8 4.5-13 10-13s10 5 10 13l2 20c-3.6 2-7.6 3-12 3s-8.4-1-12-3z" fill="#f7faff" stroke="#c6d3e6" stroke-width="1.2"/><ellipse cx="26" cy="6" rx="8" ry="7.5" fill="#f6dccb"/><path d="M18 5c0-5 3-8.5 8-8.5S34 0 34 5c-1 2-2 4-3 5.5-1.5-.5-3-1.5-4-3-2 1.5-4 2.5-6 2.5-.6-1.5-2-3-3-5z" fill="#3c465c"/></svg></span>
+                </div>
+              </div>
+              <div class="opt">
+                <div class="opt-top"><span class="radio"></span><span class="opt-nm">上传图片<small>相册 / 拍照 · 自动压缩存为参考图</small></span><span class="up-mini">上传</span></div>
+              </div>
+              <div class="opt on">
+                <div class="opt-top"><span class="radio"></span><span class="opt-nm">选预设<small>从已有服装槽位里挑一套</small></span></div>
+                <div class="opt-extra">
+                  <div class="thumbs">
+                    <div class="tchip on"><div class="tt"></div><span>常服</span></div>
+                    <div class="tchip t2"><div class="tt"></div><span>睡衣</span></div>
+                    <div class="tchip t3"><div class="tt"></div><span>春夏</span></div>
+                  </div>
+                </div>
+              </div>
+              <div class="opt">
+                <div class="opt-top"><span class="radio"></span><span class="opt-nm">让 AI 生成<small>描述服装或画面，用生图 API 生成参考图</small></span></div>
+                <div class="opt-extra ai-mini">
+                  <div class="ta-mini">描述…例如“白色针织开衫，暖光午后窗边”</div>
+                  <div class="opt-foot"><span class="ta-count">0 / 80</span><span class="gen-btn">生成</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="sheet-foot"><div class="btn primary block">确定</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="pins-dock">
+        <h3>选择器的交互约定</h3>
+        <p class="sub">从 Step1 的「更换」、主界面的「换衣服」进入都用同一个弹层，不新增页面路由。</p>
+        <div class="ann"><span class="num">1</span><span><b>四选一单选</b>：选中哪项才展开该项的附属区（预设缩略图 / 描述输入）；未选中时附属区收起，弹层高度自适。</span></div>
+        <div class="ann"><span class="num">2</span><span><b>沿用当前图</b>：仅用于「已有参考图」的槽位；没有图时默认落在「选预设 / 上传」上，或该项置灰并提示「尚未设置参考图」。</span></div>
+        <div class="ann"><span class="num">3</span><span><b>确定才会写回</b>：上传或生成得到图片后先只更新弹层内的预览，点「确定」才真正写入当前槽位的参考图（与线上共用的参考图数据，不改上游生图链路）。</span></div>
+        <div class="ann"><span class="num">4</span><span><b>AI 生成</b>：沿用「更多设置」里的生图 API 方案；生成中按钮转「生成中…」并禁用，失败在弹层内 toast，不让整个弹层关闭。</span></div>
+        <div class="ann"><span class="num">5</span><span><b>关闭方式</b>：右上 ×、点遮罩、下滑均可关闭；有未应用的改动时不落库，直接丢弃。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 05 选衣选景 ============ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">05</span>
+      <h2>选衣选景（已设置角色转线下时）</h2>
+      <span class="tip">流程稿里「setupDone = true → 选衣选景 → 渲染线下」这一步的载体；原稿没有线框，这里按同一风格补了一份</span>
+    </div>
+    <div class="stage-row">
+      <div class="phone">
+        <div class="screen no-flex">
+          <div class="scene-lite"></div>
+          <div class="dim"></div>
+          <div class="sheet" style="padding-bottom:18px">
+            <div class="grab"></div>
+            <div class="sheet-head" style="margin-bottom:2px"><span class="st">选衣选景</span><span class="x">×</span></div>
+            <p class="sheet-note" style="margin-top:0;margin-bottom:12px">出发前挑一下今晚的造型，进去以后也能再换。</p>
+            <div class="sel-block">
+              <div class="sel-k">服装</div>
+              <div class="chip-row">
+                <span class="chip-pill on">常服</span><span class="chip-pill">睡衣</span><span class="chip-pill">春夏</span><span class="chip-pill">秋冬</span>
+              </div>
+            </div>
+            <div class="sel-block">
+              <div class="sel-k">背景</div>
+              <div class="chip-row">
+                <span class="chip-pill on">默认</span><span class="chip-pill">夜晚</span><span class="chip-pill dash">＋ 自定义</span>
+              </div>
+            </div>
+            <div class="sheet-foot" style="margin-top:16px"><div class="btn primary block">就这样出发</div></div>
+            <div class="link-line">进详细设置向导 ›</div>
+          </div>
+        </div>
+      </div>
+      <div class="pins-dock">
+        <h3>补充说明</h3>
+        <p class="sub">这一步不是新配置，只是用已有配置做一次快捷选择，避免每次转线下都重复走 3 步。</p>
+        <div class="ann"><span class="num">1</span><span><b>只列已设槽位</b>：服装只显示已设置的槽位；未设置的槽位不出现（或显示为「＋」跳到向导）。背景三选与向导第二步一致。</span></div>
+        <div class="ann"><span class="num">2</span><span><b>默认焦点</b>：默认选中上次使用的服装与背景，点「就这样出发」一步进入主界面。</span></div>
+        <div class="ann"><span class="num">3</span><span><b>可省略</b>：若觉得每次多一步太啰嗦，也可以做成「记住上次选择、直接进主界面，从主界面再换」——见待拍板③。</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 06 现有功能映射 ============ -->
+  <section class="sec">
+    <div class="sec-head">
+      <span class="sec-no">06</span>
+      <h2>对照现有功能：各部分怎么落位</h2>
+      <span class="tip">基于当前 offline.js（offlineHome / offlineProspectForm / offlineChat / offlineSettings）与相关存储逐项核对</span>
+    </div>
+    <table class="tbl">
+      <thead>
+        <tr><th>现有模块 / 能力（代码现状）</th><th>改版后的位置</th><th>处理建议</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>首次进 App 的配置引导</td>
+          <td><span class="tag keep">移除</span> 线上不再有任何首次设置</td>
+          <td>线上照常跑，不依赖线下配置；只在「转线下」且 <code>setupDone = false</code> 时才出现向导。</td>
+        </tr>
+        <tr>
+          <td>offlineHome：选角 / 搜索 / 开始邂逅 / 邂逅方式弹窗 / 初识角色入口</td>
+          <td><span class="tag keep">不动</span> 作为「转线下触发」入口</td>
+          <td>入口流程保持原样；触发后由统一的「转线下分流」接管：读 setupDone → 进向导 / 进选衣选景 → 进线下主界面。</td>
+        </tr>
+        <tr>
+          <td>offlineChat：对话页（消息流、生图、礼物面板、⋮ 菜单、输入栏）</td>
+          <td><span class="tag tbd">待确认</span> 建议保留为「对话层」</td>
+          <td>现有对话页承载完整聊天记录与礼物/图片能力；主界面只做轻在场。点「说句话」或发送后进入/展开对话层（见待拍板②），避免两套输入栏抢戏。</td>
+        </tr>
+        <tr>
+          <td>offlineSettings：对话 API、生图 API、自动生图、回复字数、主动发消息、自动总结、结束邂逅、重置对话</td>
+          <td><span class="tag keep">保留</span> 从向导底部「更多设置 ›」进入</td>
+          <td>这些是运行参数而不是外观设置，塞进 3 步向导会过重。建议在向导 Step1 底部/右上或设置页脚放「更多设置 ›」，直达现有 offlineSettings，原有结构、字段与逻辑不改。</td>
+        </tr>
+        <tr>
+          <td>全局背景（offlineConfig.globalBackground）与 本场背景（offlineChats.sessionBackground）</td>
+          <td><span class="tag change">需要合并口径</span> 向导「默认背景」 / 主界面「换背景」</td>
+          <td>建议：向导选的默认背景对应全局；「换背景」写的仍是本场覆盖，优先级沿用「本场 &gt; 全局」。若希望两套互不干扰，也可给线下单独存一份舞台背景（见待拍板①）。</td>
+        </tr>
+        <tr>
+          <td>参考图：与线上共用的参考图数据（chat_setting_{roleId}，供生图使用）</td>
+          <td><span class="tag change">复用并扩展</span> 换参考图选择器读写同一份</td>
+          <td>保持单一数据源：上传/AI 生成/预设最终都落到角色参考图；服装槽位只是「按套装分组的参考图」，不改变线上生图调用。<b>立绘本身是新增资产</b>（透明底 PNG），与参考图（生图参考）不是同一字段，需分开存。</td>
+        </tr>
+        <tr>
+          <td>立绘槽位（4 套服装）、默认背景预设（默认 / 夜晚）、状态文案、setupDone</td>
+          <td><span class="tag new">新增</span> 独立线下舞台配置</td>
+          <td>当前代码里不存在这些字段。建议新增按角色一行的线下舞台配置（如存 offlineConfig 或新表）：<code>{ setupDone, outfitSlot, outfits[4], bgPreset, statusText }</code>，不污染 aiRoles / offlineChats 既有字段；删除角色时随 offlineConfig 一起清理。</td>
+        </tr>
+        <tr>
+          <td>五套美化主题 / 夜间模式</td>
+          <td><span class="tag change">适配</span> 新界面沿用现有变量</td>
+          <td>弹层、向导卡片、按钮走现有 --card/--ink/--ui-primary/--btn-radius 等变量；主界面以背景图为主，状态气泡、玻璃按钮在深色主题下自动换成深色半透明底。</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="decision">
+      <div class="dc"><span class="q">待拍板 ①</span><b>「默认背景」与现有全局/本场背景的关系</b>是让向导的默认背景直接写进现有全局背景（两个入口共用一份），还是给线下舞台单独一套背景配置？<span class="rec">建议：共用全局，本场保持覆盖，少一套数据。</span></div>
+      <div class="dc"><span class="q">待拍板 ②</span><b>「说句话」之后去哪里</b>主界面输入发送后，是进入现有 offlineChat 看完整记录，还是把主界面直接做成聊天页（把原有消息流/礼物搬进立绘场景）？<span class="rec">建议：先保留 offlineChat 作为对话层，主界面轻量落地，改动最小。</span></div>
+      <div class="dc"><span class="q">待拍板 ③</span><b>已设置角色转线下是否需要「选衣选景」</b>每次进来都弹快捷选择，还是记住上次选择直接进主界面、想换再点？<span class="rec">建议：保留但可一键出发；若嫌多一步，可改默认直进。</span></div>
+      <div class="dc"><span class="q">待拍板 ④</span><b>setupDone 按角色还是按设备</b>每个角色有自己的服装槽位与背景，倾向按角色存；那新角色第一次转线下都会各自走一次向导。<span class="rec">建议：按角色；跳过也记 setupDone=true，不再重复打扰。</span></div>
+    </div>
+  </section>
+
+  <p style="text-align:center;color:#9aa1a9;font-size:11.5px;margin-top:22px">设计稿 · 未改动 app/ 任何源码 · 若确认方向，下一步可先搭「线下主界面 + ⚙ 入口」，向导用最简占位跑通分流</p>
+</div>
+</body>
+</html>

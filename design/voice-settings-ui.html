@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-beautify="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>绵绵机 · 设置 / 语音与权限 UI 稿</title>
+<link rel="stylesheet" href="../app/css/app.css">
+<style>
+  *{box-sizing:border-box}
+  body{display:block;min-height:0;margin:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2731}
+  header.top{max-width:1520px;margin:0 auto;padding:26px 32px 14px}
+  header.top h1{margin:0 0 6px;font-size:23px;letter-spacing:.2px}
+  header.top p{margin:0;color:#5b6674;font-size:13.5px;line-height:1.7}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chiprow span{font-size:12px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #d9e0e8;color:#3d4856}
+  .chiprow span b{color:#0b8f4e}
+  .note{max-width:1520px;margin:0 auto 18px;padding:12px 18px;background:#fff8ec;border:1px solid #f0d7a8;border-radius:14px;font-size:12.5px;line-height:1.7;color:#7a5620}
+  .note b{color:#9a5c14}
+  .gallery{max-width:1520px;margin:0 auto;padding:0 32px 70px;display:flex;flex-direction:column;gap:26px}
+  .rowg{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+  .shot{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .shot .lab{font-size:13px;font-weight:600;color:#3d4856;display:flex;align-items:center;gap:7px}
+  .shot .lab i{width:7px;height:7px;border-radius:50%;background:#07c160;display:inline-block}
+  .shot .desc{font-size:12px;color:#677280;line-height:1.6;max-width:391px;text-align:center}
+  .device{width:391px;height:760px;max-height:none;padding:10px;border-radius:52px}
+  .screen{border-radius:42px}
+  .statusbar{height:40px;font-size:12px}
+  .view{position:absolute;left:0;right:0;top:40px;bottom:0}
+  .nav{height:46px}
+  .nav .title{height:46px;line-height:46px}
+  .nav .act-r{position:absolute;right:10px;top:5px;border:0;background:transparent;color:#2f6fdb;font-size:13px;font-family:inherit;padding:6px 8px;cursor:pointer}
+
+  .badge{display:inline-block;font-size:10px;font-weight:600;padding:2px 6px;border-radius:6px;margin-left:5px;vertical-align:middle;white-space:nowrap}
+  .badge.free{background:#e7f6ed;color:#168a50}
+  .badge.zero{background:#eaf0fb;color:#3d68b8}
+  .badge.local{background:#f0ecfb;color:#6c4fb8}
+  .badge.off{background:#f0f2f4;color:#8a94a0}
+  .badge.deny{background:#fdeceb;color:#c9372c}
+  .row .t{font-size:14.5px}
+  .row .s{white-space:normal;line-height:1.45}
+  .perm-tag{font-size:10.5px;padding:2px 7px;border-radius:8px;background:#f2f4f6;color:#7e8894;flex:none;margin-right:2px}
+  .perm-tag.ok{background:#e7f6ed;color:#168a50}
+  .perm-tag.no{background:#fdeceb;color:#c9372c}
+  .subrow{padding:8px 14px;background:#fafbfc;border-bottom:1px solid var(--line);font-size:11.5px;color:#8b95a1;line-height:1.55}
+  .model-card{margin:10px 14px;background:#fff;border:1px solid #e9edf1;border-radius:14px;overflow:hidden}
+  .model-card .mh{padding:11px 13px 8px;display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#26303b}
+  .model-card .mh span{font-size:11px;font-weight:400;color:#8b95a1;margin-left:auto}
+  .model-card select{display:block;width:calc(100% - 26px);margin:0 13px 8px;border:1px solid #dce2e8;border-radius:10px;background:#fff;padding:8px 10px;font-size:12.5px;color:#2a3440;font-family:inherit;outline:0}
+  .model-card .alt{padding:8px 13px;background:#fafbfc;border-top:1px solid #f0f2f4;font-size:11.5px;color:#7b8591;line-height:1.55}
+  .chain{margin:10px 14px;padding:11px 13px;background:#f4f8f5;border:1px solid #d8ebdf;border-radius:12px;font-size:11.5px;color:#3a6a50;line-height:1.7}
+  .chain b{color:#187a46}
+  .voice-row{padding:11px 14px;border-bottom:1px solid var(--line);background:#fff;display:flex;gap:10px;align-items:center}
+  .voice-row .av{width:40px;height:40px;border-radius:12px;flex:none;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;color:#fff}
+  .voice-row .vm{flex:1;min-width:0}
+  .voice-row .vm b{font-size:14px;color:#26303b;display:block}
+  .voice-row .vm span{font-size:11.5px;color:#8b95a1;display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .voice-row .vbtn{border:1px solid #dbe2e9;background:#fff;color:#2f6fdb;border-radius:9px;padding:5px 10px;font-size:11.5px;font-family:inherit;cursor:pointer;flex:none}
+  .warnline{margin:10px 14px;padding:10px 12px;background:#fff8ec;border:1px solid #f0d7a8;border-radius:12px;font-size:11.5px;color:#8a6224;line-height:1.6}
+  .lvl{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#fff;border-bottom:1px solid var(--line);font-size:12px;color:#5a6573}
+  .lvl .n{width:18px;height:18px;border-radius:50%;background:#e7f6ed;color:#168a50;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+  .lvl b{color:#26303b}
+
+  /* ===== 风格对齐：暖墨白心（彩边白心 · 胶囊 · 宽松分组，与 app.css 默认主题一致） ===== */
+  :root{--ol:#63717E;--ol-ink:#485561;--ol-ring:rgba(99,113,126,.28);--ol-surface:#fff}
+  .chiprow span{border-radius:999px!important;border:1px solid var(--ol)!important;color:var(--ol-ink)!important}
+  .chiprow span b{color:var(--ol-ink)!important}
+  .note{max-width:none!important;margin:0 auto 18px;background:var(--ol-surface)!important;border:2px solid var(--ol)!important;box-shadow:0 0 0 3px var(--ol-ring)!important;border-radius:14px;color:var(--ol-ink)!important}
+  .note b{color:var(--ol-ink)!important}
+  .badge,.perm-tag{border-radius:999px!important;background:var(--ol-surface)!important;border:1px solid var(--ol)!important;color:var(--ol-ink)!important;font-weight:500!important;padding:2px 8px!important}
+  .badge.off,.perm-tag.no{border-color:#d9dee3!important;color:var(--ink-3)!important}
+  .badge.deny{border-color:#efcaca!important;color:var(--warn)!important}
+  .model-card{background:var(--card);border:1px solid var(--line);box-shadow:0 2px 8px rgba(40,60,90,.05);border-radius:16px;margin:14px 16px}
+  .model-card .mh{color:var(--ink)}
+  .model-card .mh span{color:var(--ink-3)}
+  .model-card select{border:1px solid var(--ui-border,#dfe3e7);border-radius:10px;color:var(--ink)}
+  .model-card .alt{background:var(--screen);color:var(--ink-2);border-top-color:var(--line)}
+  .subrow{background:var(--screen);color:var(--ink-2);border-bottom-color:var(--line)}
+  .chain{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--ol);border-radius:12px;color:var(--ink-2)}
+  .chain b{color:var(--ol-ink)}
+  .warnline{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--amber,#b8801f);border-radius:12px;color:var(--ink-2)}
+  .voice-row{background:var(--card)}
+  .voice-row .vm b{color:var(--ink)}
+  .voice-row .vbtn{border:1px solid var(--ol)!important;color:var(--ol-ink)!important;border-radius:8px!important;background:var(--ol-surface)!important}
+  .lvl{background:var(--card);color:var(--ink-2);border-bottom-color:var(--line)}
+  .lvl b{color:var(--ink)}
+  .lvl .n{background:var(--ol-surface);border:1px solid var(--ol);color:var(--ol-ink);font-weight:600}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>绵绵机 · 设置 / 语音与权限 完整 UI</h1>
+  <p>在现有「设置」页结构（数据 / 界面两组）中新增「语音与通话」分组，逐屏展开设备权限、免费模型注册表、角色声线与降级链。全部沿用现有 <code>.sec-head / .list / .row / .switch</code> 组件。</p>
+  <div class="chiprow">
+    <span><b>零 Key 默认</b>：浏览器原生</span>
+    <span><b>长期免费</b>：SenseVoiceSmall / Gemini Live 免费档</span>
+    <span><b>本地无限量</b>：Qwen3-TTS / ZipVoice</span>
+    <span><b>默认保守</b>：角色主动来电关闭</span>
+  </div>
+</header>
+<div class="note"><b>关键设计：</b>「设备权限」与「角色能力开关」分离；ASR / TTS / S2S 各有主模型 + 备选，且每条都标清零成本方式；所有语音调用必落 <code>apiLogs</code>，失败逐级降级但不弹重复报错。</div>
+
+<div class="gallery">
+  <div class="rowg">
+    <!-- 1. 设置主页（改后） -->
+    <div class="shot">
+      <div class="lab"><i></i>① 设置主页 · 新增「语音与通话」分组</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>14:36</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">←</button><div class="title">设置</div></div>
+          <div class="body">
+            <div class="sec-head">数据</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">整机备份与恢复</div><div class="s">全量导出，仅支持覆盖导入</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row"><div class="grow"><div class="t">本地存储管理</div><div class="s">IndexedDB · 42.6 MB</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="sec-head">语音与通话 <span style="font-weight:400;color:#0b8f4e">NEW</span></div>
+            <div class="list">
+              <div class="row" style="background:#f5f7f8"><div class="grow"><div class="t">语音与权限 <span class="badge free">零成本可用</span></div><div class="s">麦克风 · 摄像头 · 免费模型 · 语气标签</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row"><div class="grow"><div class="t">角色声线</div><div class="s">为每个角色固定声线，冲突提醒</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row"><div class="grow"><div class="t">通话记录</div><div class="s">时长 · 轮次 · 文字摘要，按空间隔离</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="sec-head">界面</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">夜间模式</div><div class="s">深色背景，保护眼睛</div></div><button class="switch"></button></div>
+              <div class="row"><div class="grow"><div class="t">自定义字体</div><div class="s">本地上传 woff2 / woff / ttf</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row"><div class="grow"><div class="t">锁屏页</div><div class="s">打开 APP 时显示，纯本地解锁</div></div><button class="switch"></button></div>
+            </div>
+            <div class="note">本应用全部数据保存在本机浏览器（IndexedDB），无账号、无云端同步。语音模型密钥沿用 AES-GCM 加密存储；清除浏览器数据会导致数据丢失，建议定期导出整机备份。</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">原有条目与顺序不变，仅在「数据」与「界面」之间插入「语音与通话」分组，并在底部说明补充密钥与语音数据口径。</div>
+    </div>
+
+    <!-- 2. 语音与权限（主设置页） -->
+    <div class="shot">
+      <div class="lab"><i></i>② 语音与权限 · 设备授权与总览</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>14:37</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">←</button><div class="title">语音与权限</div></div>
+          <div class="body">
+            <div class="sec-head">设备权限（逐项授权，随时可关）</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">麦克风 <span class="badge free">已授权</span></div><div class="s">仅录音/通话时调用，用完立即释放轨道</div></div><span class="perm-tag ok">granted</span><button class="switch on"></button></div>
+              <div class="row"><div class="grow"><div class="t">摄像头 <span class="badge off">未授权</span></div><div class="s">仅视频通话开启，画面仅本地预览</div></div><span class="perm-tag">未询问</span><button class="switch"></button></div>
+              <div class="row"><div class="grow"><div class="t">扬声器 · 自动播报</div><div class="s">角色语音消息与通话回复自动播放</div></div><button class="switch on"></button></div>
+              <div class="row"><div class="grow"><div class="t">角色主动来电</div><div class="s">默认关；开启后角色才可按人设主动来电</div></div><button class="switch"></button></div>
+              <div class="row"><div class="grow"><div class="t">显示语气标签</div><div class="s">聊天页显示「平静 / 激动 / 犹豫」等</div></div><button class="switch on"></button></div>
+              <div class="subrow">权限状态实时可读：not-requested / granted / denied；拒绝权限只影响本次功能，不弹循环授权框，始终保留「改用文字」入口。</div>
+            </div>
+            <div class="sec-head">语音模型（全部可零成本）</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">ASR 语音转写 <span class="badge zero">浏览器免 Key</span></div><div class="s">备选：SenseVoiceSmall <span class="badge free">免费</span> · Groq Whisper</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row"><div class="grow"><div class="t">TTS 角色发语音 <span class="badge zero">离线免 Key</span></div><div class="s">备选：Qwen3-TTS 本地 <span class="badge local">自部署</span> · 百炼新人额度</div></div><span style="color:#c3c9cf">›</span></div>
+              <div class="row"><div class="grow"><div class="t">S2S 实时通话 <span class="badge off">未启用</span></div><div class="s">可选 Gemini Live 免费档，失败自动降级级联</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="sec-head">通话与隐私</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">视频画面不上传</div><div class="s">截图需主动点击并确认后才进入上下文</div></div><button class="switch on"></button></div>
+              <div class="row"><div class="grow"><div class="t">通话记录</div><div class="s">仅存时长、轮次与摘要，不含音频原文</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="note">麦克风与摄像头轨道在停止录音、挂断、切页、页面隐藏时全部释放；备份默认剥离音频二进制。</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">5 项设备权限 + 3 类模型摘要 + 2 项隐私开关；角色主动来电默认关闭，与用户主动拨打解耦。</div>
+    </div>
+
+    <!-- 3. 语音模型配置 -->
+    <div class="shot">
+      <div class="lab"><i></i>③ 语音模型配置 · 主备与降级链</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>14:38</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">←</button><div class="title">语音模型</div><button class="act-r">恢复默认</button></div>
+          <div class="body">
+            <div class="model-card">
+              <div class="mh">ASR · 听懂用户说什么 <span>主 → 备</span></div>
+              <select><option>浏览器 SpeechRecognition<span> （零 Key）</span></option></select>
+              <div class="alt">备选 ① SiliconFlow / FunAudioLLM/SenseVoiceSmall <span class="badge free">永久免费</span><br>备选 ② Groq / whisper-large-v3-turbo <span class="badge free">每日免费</span></div>
+            </div>
+            <div class="model-card">
+              <div class="mh">TTS · 让对面发语音 <span>同角色固定 voiceId</span></div>
+              <select><option>浏览器 speechSynthesis（离线 · 晓晓）</option></select>
+              <div class="alt">备选 ① 本机 sherpa-onnx + ZipVoice <span class="badge local">CPU 免费</span><br>备选 ② 本机 Qwen3-TTS 0.6B <span class="badge local">GPU 免费</span><br>备选 ③ 阿里 qwen3-tts-flash <span class="badge off">新人额度</span></div>
+            </div>
+            <div class="model-card">
+              <div class="mh">S2S · 实时端到端通话 <span>可选</span></div>
+              <select><option>关闭 · 使用级联通话态（推荐）</option></select>
+              <div class="alt">可选 Google Gemini Live <span class="badge free">免费档</span>：原生语气/可打断；受速率限制，需可访问 Google，免费档数据可能用于改进产品。</div>
+            </div>
+            <div class="chain">
+              <b>失败降级链</b><br>
+              ① ASR：主模型 → 备选 API → 浏览器识别 → 手补文字<br>
+              ② TTS：主模型 → 备选 API → 本机引擎 → speechSynthesis → 纯文字气泡<br>
+              ③ S2S：临时凭据/跨域失败 → 自动切回级联通话态，不中断通话
+            </div>
+            <div class="list" style="margin-top:10px">
+              <div class="row"><div class="grow"><div class="t">调用日志</div><div class="s">engine / model / 耗时 / 错误码 / 降级去向</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="note">免费名单与额度会轮换，以各平台控制台实时显示为准；阿里云百炼建议开启「免费额度用完即停」防意外扣费。</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">每条链路都提供零 Key 及长期免费选项；降级顺序可视化，apiLogs 如实记录成功、失败与降级去向。</div>
+    </div>
+  </div>
+
+  <div class="rowg">
+    <!-- 4. 角色声线 -->
+    <div class="shot">
+      <div class="lab"><i></i>④ 角色声线绑定 · 一致性与试听</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>14:39</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">←</button><div class="title">角色声线</div></div>
+          <div class="body">
+            <div class="sec-head">已绑定角色</div>
+            <div class="list">
+              <div class="voice-row">
+                <div class="av" style="background:linear-gradient(135deg,#8ea9c9,#5d7fa8)">澄</div>
+                <div class="vm"><b>林澄</b><span>zh-CN-XiaoxiaoNeural · 语速 1.0 · 温柔克制</span></div>
+                <button class="vbtn">试听</button>
+              </div>
+              <div class="voice-row">
+                <div class="av" style="background:linear-gradient(135deg,#c9a68e,#9a745c)">砚</div>
+                <div class="vm"><b>周砚</b><span>zh-CN-YunxiNeural · 语速 0.95 · 低沉平稳</span></div>
+                <button class="vbtn">试听</button>
+              </div>
+              <div class="voice-row">
+                <div class="av" style="background:linear-gradient(135deg,#9bc4c9,#5d949c)">晚</div>
+                <div class="vm"><b>江晚</b><span>zh-CN-XiaoyiNeural · 语速 1.05 · 轻快</span></div>
+                <button class="vbtn">试听</button>
+              </div>
+            </div>
+            <div class="warnline">⚠ 声线冲突：周砚 与「未命名角色」共用 zh-CN-YunxiNeural，同角色多次回复声线一致，但不同角色不宜共用同一 voiceId，请为其中一个重新选择。</div>
+            <div class="sec-head">全局默认声线（未配置角色使用）</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">zh-CN-XiaoxiaoNeural</div><div class="s">浏览器 speechSynthesis · 零 Key</div></div><span style="color:#c3c9cf">›</span></div>
+            </div>
+            <div class="note">同一角色所有语音消息与通话使用固定 voiceId + 参数，保证「听起来是同一个人」；S2S 不支持 voiceId 时改用角色音色描述写入 instructions。</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">按角色固定声线并提供试听；不同角色共用 voiceId 时给出冲突提示，未配置角色回落到全局默认。</div>
+    </div>
+
+    <!-- 5. 权限状态对照 -->
+    <div class="shot">
+      <div class="lab"><i></i>⑤ 权限状态与拒绝降级说明</div>
+      <div class="device vp-scope"><div class="screen">
+        <div class="statusbar"><span>14:40</span><span class="r">●●● ▰</span></div>
+        <div class="view active">
+          <div class="nav"><button class="back">←</button><div class="title">设备权限状态</div></div>
+          <div class="body">
+            <div class="sec-head">实时状态（系统与本机授权分离）</div>
+            <div class="lvl"><span class="n">1</span><div><b>not-requested</b> · 尚未询问</div></div>
+            <div class="lvl"><span class="n">2</span><div><b>granted</b> · 已授权，按需调用并立即释放</div></div>
+            <div class="lvl"><span class="n">3</span><div><b>denied</b> · 已拒绝，录音/通话按钮置灰</div></div>
+            <div class="sec-head">非 HTTPS / localhost 环境</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">录音与通话入口置灰</div><div class="s">getUserMedia 不可用，提示需安全上下文</div></div><span class="badge off">不可用</span></div>
+              <div class="row"><div class="grow"><div class="t">文字聊天与语音播报</div><div class="s">speechSynthesis 仍可用，零影响</div></div><span class="badge free">可用</span></div>
+            </div>
+            <div class="sec-head">无 ASR / 无 TTS 时</div>
+            <div class="list">
+              <div class="row"><div class="grow"><div class="t">ASR 不可用 → 手补文字</div><div class="s">保留语音气泡与播放，用户可补一句文字后发送</div></div></div>
+              <div class="row"><div class="grow"><div class="t">TTS 不可用 → 纯文字气泡</div><div class="s">角色回复正常上屏，不阻断文字聊天</div></div></div>
+            </div>
+            <div class="note">拒绝麦克风权限只影响语音消息与通话，不弹重复授权框；不开启「角色主动来电」时，角色永远不会主动发起通话。</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="desc">把权限状态、安全上下文限制与无 ASR/TTS 降级明确写进设置，避免出现「按钮点了没反应」的困惑。</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

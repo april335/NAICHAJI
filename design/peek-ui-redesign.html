@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light" data-beautify="default">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>查手机 · 现状 → 改后 UI</title>
+<link rel="stylesheet" href="../app/css/app.css">
+<style>
+  *{box-sizing:border-box}
+  body{display:block;min-height:0;margin:0;background:#eef1f5;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:#1f2731}
+  header.top{max-width:1400px;margin:0 auto;padding:26px 32px 16px}
+  header.top h1{margin:0 0 6px;font-size:23px;letter-spacing:.2px}
+  header.top p{margin:0;color:#5b6674;font-size:13.5px;line-height:1.7}
+  .chiprow{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chiprow span{font-size:12px;padding:5px 11px;border-radius:999px;background:#fff;border:1px solid #d9e0e8;color:#3d4856}
+  .chiprow span b{color:#0b8f4e}
+  .warnbar{max-width:1400px;margin:0 auto 18px;padding:13px 18px;background:#fff8ec;border:1px solid #f0d7a8;border-radius:14px;font-size:12.5px;line-height:1.7;color:#7a5620}
+  .warnbar b{color:#9a5c14}
+  .themesw{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:14px}
+  .themesw .tlab{font-size:12px;color:#6c7684;margin-right:4px}
+  .themesw button{border:1px solid #d4dce5;background:#fff;color:#3b4654;border-radius:999px;padding:6px 13px;font-size:12px;cursor:pointer;font-family:inherit}
+  .themesw button.on{background:#1f2731;color:#fff;border-color:#1f2731}
+  .gallery{max-width:1400px;margin:0 auto;padding:0 32px 60px;display:flex;flex-direction:column;gap:30px}
+  .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start;background:#fff;border:1px solid #dfe5ec;border-radius:20px;padding:22px}
+  .pair-hd{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;padding-bottom:12px;border-bottom:1px solid #e8edf3}
+  .pair-hd .no{display:inline-flex;width:26px;height:26px;align-items:center;justify-content:center;border-radius:50%;background:#e64340;color:#fff;font-size:13px;font-weight:700}
+  .pair-hd h2{margin:0;font-size:16px}
+  .pair-hd span{font-size:12.5px;color:#798492}
+  .col{display:flex;flex-direction:column;align-items:center;gap:10px}
+  .col .lab{font-size:12.5px;font-weight:600;color:#5a6573;display:flex;align-items:center;gap:7px}
+  .col .lab i{width:7px;height:7px;border-radius:50%;background:#9aa5b2;display:inline-block}
+  .col.after .lab i{background:#07c160}
+  .col .note{font-size:12px;line-height:1.65;color:#677280;max-width:410px;text-align:center}
+  .gallery .device{width:391px;height:760px;max-height:none;padding:10px;border-radius:52px;flex:none}
+  .gallery .screen{border-radius:42px}
+  .gallery .statusbar{height:40px;font-size:12px}
+  .gallery .view{position:absolute;left:0;right:0;top:40px;bottom:0}
+  .gallery .body{padding-bottom:14px}
+  .ann{position:absolute;inset:0;pointer-events:none;z-index:90}
+  .ann .box{position:absolute;border:2px dashed #e64340;border-radius:10px}
+  .ann .tag{position:absolute;background:#e64340;color:#fff;font-size:11px;font-weight:600;padding:3px 8px;border-radius:999px;box-shadow:0 3px 10px rgba(230,67,64,.32);white-space:nowrap}
+  .row-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:22px}
+  .mini-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;width:293px}
+  .mini-wrap .mt{font-size:12px;color:#5b6674}
+  .mini-wrap .device{width:391px;height:760px;padding:10px;border-radius:52px;transform:scale(.75);transform-origin:top left;margin-bottom:-190px}
+  .mini-wrap .screen{border-radius:42px}
+
+/* 主题变量作用域化：让稿内每台手机独立切主题 */
+.vp-scope{
+  --desk:#eef1f5; --frame:#e8ecf1; --screen:#f6f7f8; --card:#ffffff; --line:#eef0f3;
+  --ink:#16181c; --ink-2:#5b626b; --ink-3:#9aa1a9;
+  --green:#07c160; --green-d:#06a550; --warn:#c9372c; --amber:#b8801f; --blue:#2f6fdb;
+  --bubble-me:#95ec69; --bubble-me-bd:#8ad861; --bubble-ai:#ffffff;
+  --field:#ffffff; --bar:#f7f8f9; --tool:#ffffff;
+  --theme-base:#eef1f5;
+  --theme-gradient:
+  --desk-bg:
+  --desk-ink:#1c2430;
+  --desk-ink-2:#4a5663;
+  --desk-ink-3:#96a1ae;
+  --desk-status-ink:var(--ink);
+  --desk-status-bg:transparent;
+  --desk-icon-bg:#ffffff;
+  --desk-icon-line:#e8ecf0;
+  --desk-icon-ink:#4a5663;
+  --desk-icon-shadow:0 3px 8px rgba(60,80,105,.1);
+  --desk-icon-text-shadow:0 1px 2px rgba(255,255,255,.6);
+  --desk-icon-radius:27%;
+  --desk-dock:rgba(90,105,125,.3);
+  --desk-dock-shadow:0 1px 3px rgba(70,90,115,.18);
+  --desk-src-bg:rgba(255,255,255,.3);
+  --desk-src-line:rgba(88,108,132,.62);
+  --desk-bad:#c9372c;
+  --desk-bad-bg:rgba(201,55,44,.1);
+  --desk-ghost-card:rgba(255,255,255,.72);
+  --desk-widget-bg:var(--card);
+  --desk-widget-line:var(--line);
+  --desk-widget-ink:var(--ink);
+  --desk-widget-ink-2:var(--ink-2);
+  --desk-accent:var(--green);
+  --ui-primary:var(--blue);                       /* 复用现有蓝色主色，随主题/夜间自动切换 */
+  --ui-primary-soft:rgba(47,111,219,.10);         /* 主色低透明浅底（选中/聚焦） */
+  --ui-bg:var(--screen);
+  --ui-card-bg:#ffffff;                           /* 卡片统一白底 */
+  --ui-border:#D8DEE6;                            /* 常规边框：柔和灰蓝 1px 实线 */
+  --ui-focus-border:#8FA8C8;                      /* 聚焦/激活边框：灰蓝 */
+  --ui-focus-glow:0 0 0 3px rgba(143,168,200,.15);/* 聚焦外发光 */
+  --ui-btn-primary:#7B9BD1;                       /* 主按钮灰蓝底 */
+  --ui-btn-primary-hover:#6888bc;                 /* 主按钮 hover 加深 */
+  --ui-text-main:var(--ink);
+  --ui-text-sub:var(--ink-2);
+  --ui-shadow-sm:0 1px 4px rgba(0,0,0,.12);
+  --ui-shadow-md:0 2px 10px rgba(0,0,0,.18);
+  --ui-selected-bg:#eef2f8;                      /* 选中行 / 选中卡片：灰蓝浅底 */
+  --ui-selected-border:#8FA8C8;                  /* 激活边框：灰蓝 */
+  --ui-neutral-btn-bg:#7B9BD1;                   /* 中性主按钮：灰蓝底（文字 #fff） */
+  --radius-xs:4px;
+  --radius-sm:8px;
+  --radius-md:14px;
+  --radius-lg:16px;
+  --radius-xl:20px;
+}
+.vp-scope[data-theme="dark"]{
+  --desk:#0c0f13; --frame:#0c0f13; --screen:#0f1318; --card:#171c22; --line:#232a31;
+  --ink:#e7ebf0; --ink-2:#aab2bd; --ink-3:#79828d;
+  --green:#07c160; --green-d:#06a550; --warn:#e06b62; --amber:#d7a14a; --blue:#5b8de0;
+  --bubble-me:#2f6b3f; --bubble-me-bd:#3a7c4a; --bubble-ai:#1f262e;
+  --field:#262d34; --bar:#141a20; --tool:#1b2128;
+  --theme-base:#0c0f13;
+  --theme-gradient:
+  --desk-bg:
+  --desk-ink:#e7ebf0;
+  --desk-ink-2:#aab2bd;
+  --desk-ink-3:#8b97a5;
+  --desk-status-ink:#e7ebf0;
+  --desk-icon-bg:#1c222a;
+  --desk-icon-line:#2a323b;
+  --desk-icon-ink:#c7ced7;
+  --desk-icon-shadow:0 3px 8px rgba(0,0,0,.38);
+  --desk-icon-text-shadow:0 1px 2px rgba(0,0,0,.55);
+  --desk-dock:rgba(210,220,235,.22);
+  --desk-dock-shadow:none;
+  --desk-src-bg:rgba(255,255,255,.06);
+  --desk-src-line:rgba(180,195,215,.5);
+  --desk-bad:#e06b62;
+  --desk-bad-bg:rgba(224,107,98,.12);
+  --desk-ghost-card:rgba(28,34,42,.78);
+  --desk-widget-bg:var(--card);
+  --desk-widget-line:var(--line);
+  --desk-widget-ink:var(--ink);
+  --desk-widget-ink-2:var(--ink-2);
+  --ui-primary-soft:rgba(123,155,209,.18);
+  --ui-border:#3A4757;                           /* 夜间常规边框：深灰蓝 */
+  --ui-focus-glow:0 0 0 3px rgba(143,168,200,.22);
+  --ui-shadow-sm:0 1px 4px rgba(0,0,0,.32);
+  --ui-shadow-md:0 2px 10px rgba(0,0,0,.42);
+  --ui-selected-bg:rgba(143,168,200,.18);
+  --ui-selected-border:#8FA8C8;
+  --ui-focus-border:#A8BEDC;
+  --ui-neutral-btn-bg:#7B9BD1;
+}
+.vp-scope{
+  --tag-moved:#c2417a;         --tag-moved-bg:#fbeaf2;
+  --tag-promise:var(--green);  --tag-promise-bg:#e6f7ee;
+  --tag-conflict:var(--warn);  --tag-conflict-bg:#fdecea;
+  --tag-secret:var(--blue);    --tag-secret-bg:#eaf1fd;
+  --tag-turn:var(--amber);     --tag-turn-bg:#fbf3e2;
+}
+.vp-scope[data-theme="dark"]{
+  --tag-moved:#f090bb;         --tag-moved-bg:#3a1e2c;
+  --tag-promise:#4cd07f;       --tag-promise-bg:#13301f;
+  --tag-conflict:#ff8a80;      --tag-conflict-bg:#3a1e1c;
+  --tag-secret:#8ab6ff;        --tag-secret-bg:#1a2740;
+  --tag-turn:#e8c07a;          --tag-turn-bg:#332816;
+}
+.vp-scope{
+  --space-1:4px;
+  --space-2:8px;
+  --space-3:12px;
+  --space-4:16px;
+  --font-regular:"custom-user-font","源泉圆体",system-ui,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  --font-title:"乐米波波体",var(--font-regular);
+}
+.vp-scope{
+  --r-ctrl:var(--radius-sm);   /* 8px */
+  --r-btn:12px;
+  --r-card:var(--radius-lg);   /* 16px */
+  --r-dialog:22px;
+  --btn-h-lg:44px;
+  --btn-h:38px;
+  --btn-h-sm:30px;
+  --btn-primary-shadow:inset 0 1px 0 rgba(255,255,255,.22), 0 2px 6px rgba(74,108,164,.22);
+  --btn-primary-shadow-hover:inset 0 1px 0 rgba(255,255,255,.20), 0 3px 9px rgba(74,108,164,.30);
+  --btn-shadow:0 1px 2px rgba(30,50,75,.05);
+  --card-shadow:0 2px 10px rgba(30,50,75,.055), 0 0 0 1px rgba(30,50,75,.018);
+}
+.vp-scope[data-beautify="editorial"]{
+  --screen:#F9F7F1;--card:#F9F7F1;--line:#E3DED2;--ink:#2A2721;--ink-2:#7A7468;--ink-3:#A9A295;
+  --green:#A6533B;--green-d:#8C442F;--warn:#A6533B;--amber:#A6533B;--blue:#A6533B;
+  --nav-bg:#F9F7F1;--tab-bg:#F9F7F1;--chat-bg:#F9F7F1;
+  --bubble-me:#EFEAE0;--bubble-me-bd:#DFD8C8;--bubble-ai:#F9F7F1;
+  --field:#F9F7F1;--bar:#F9F7F1;--tool:#F9F7F1;--theme-base:#F9F7F1;
+  --theme-gradient:linear-gradient(180deg,#F9F7F1 0%,#F9F7F1 100%);
+  --desk-bg:linear-gradient(178deg,#F9F7F1 0%,#F4F0E6 100%);
+  --desk-ink:#2A2721;--desk-ink-2:#7A7468;--desk-ink-3:#B5AE9E;--desk-status-ink:#2A2721;
+  --desk-icon-bg:#F9F7F1;--desk-icon-line:#DDD7C9;--desk-icon-ink:#7A7468;
+  --desk-dock:rgba(166,83,59,.2);--desk-widget-bg:#F9F7F1;--desk-accent:#A6533B;
+  --ui-btn-primary:#2A2721;--ui-neutral-btn-bg:#2A2721;--ui-selected-border:#A6533B;
+  --ts-body:none;--ts-title:none;--ts-focus:none;
+}
+.vp-scope[data-beautify="pixel"]{
+  --screen:#C8C3A6;--card:#9BBC0F;--line:#306230;--ink:#0F380F;--ink-2:#306230;--ink-3:#55802E;
+  --green:#0F380F;--green-d:#0F380F;--warn:#0F380F;--amber:#0F380F;--blue:#0F380F;
+  --nav-bg:#9BBC0F;--tab-bg:#9BBC0F;--chat-bg:#C8C3A6;
+  --bubble-me:#9BBC0F;--bubble-me-bd:#0F380F;--bubble-ai:#9BBC0F;
+  --field:#9BBC0F;--bar:#C8C3A6;--tool:#9BBC0F;--theme-base:#C8C3A6;
+  --theme-gradient:linear-gradient(180deg,#C8C3A6 0%,#C8C3A6 100%);
+  --desk-bg:linear-gradient(178deg,#C8C3A6 0%,#B9B498 100%);
+  --desk-ink:#0F380F;--desk-ink-2:#306230;--desk-ink-3:#55802E;--desk-status-ink:#0F380F;
+  --desk-icon-bg:#9BBC0F;--desk-icon-line:#0F380F;--desk-icon-ink:#0F380F;
+  --desk-dock:rgba(15,56,15,.35);--desk-widget-bg:#9BBC0F;--desk-accent:#0F380F;
+  --ui-btn-primary:#0F380F;--ui-neutral-btn-bg:#0F380F;--ui-selected-border:#0F380F;
+  --ts-body:none;--ts-title:none;--ts-focus:none;
+}
+.vp-scope[data-beautify="brutal"]{
+  --screen:#FFF6D6;--card:#FFFFFF;--line:#1A1A1A;--ink:#1A1A1A;--ink-2:#4A4A4A;--ink-3:#7A7460;
+  --green:#FF5A5F;--green-d:#E0454A;--warn:#FF5A5F;--amber:#FFD23F;--blue:#4D7CFE;
+  --nav-bg:#FFF6D6;--tab-bg:#FFF6D6;--chat-bg:#FFF6D6;
+  --bubble-me:#FFD23F;--bubble-me-bd:#1A1A1A;--bubble-ai:#FFFFFF;
+  --field:#FFFFFF;--bar:#FFF6D6;--tool:#FFFFFF;--theme-base:#FFF6D6;
+  --theme-gradient:linear-gradient(180deg,#FFF6D6 0%,#FFF6D6 100%);
+  --desk-bg:linear-gradient(178deg,#FFF6D6 0%,#FFEEB0 100%);
+  --desk-ink:#1A1A1A;--desk-ink-2:#4A4A4A;--desk-ink-3:#7A7460;--desk-status-ink:#1A1A1A;
+  --desk-icon-bg:#FFFFFF;--desk-icon-line:#1A1A1A;--desk-icon-ink:#1A1A1A;
+  --desk-dock:rgba(26,26,26,.3);--desk-widget-bg:#FFFFFF;--desk-accent:#FF5A5F;
+  --ui-btn-primary:#FF5A5F;--ui-neutral-btn-bg:#FF5A5F;--ui-selected-border:#1A1A1A;
+  --ts-body:none;--ts-title:none;--ts-focus:none;
+}
+
+  /* ===== 改后：TA 的手机保留锁屏壁纸个性色，其余全部跟随全局主题 token ===== */
+  .pk2-homebar{height:22px;display:flex;align-items:center;justify-content:center;flex:none}
+  .pk2-homebar::after{content:"";width:108px;height:4px;border-radius:99px;background:var(--ink-3);opacity:.45}
+  .pk2-lock{margin:10px 12px 0;border-radius:20px;padding:13px 16px 11px;color:#fff;overflow:hidden;position:relative}
+  .pk2-lock::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 70% at 88% -10%,rgba(255,255,255,.10),transparent 55%)}
+  .pk2-wall-plum{background:linear-gradient(150deg,#352033,#563248 48%,#71485b)}
+  .pk2-lock-top{display:flex;justify-content:space-between;font-size:11px;opacity:.72;letter-spacing:.3px}
+  .pk2-time{font-size:38px;font-weight:300;line-height:1.05;margin-top:5px;letter-spacing:1px;font-variant-numeric:tabular-nums}
+  .pk2-day{font-size:11.5px;opacity:.78;margin-top:2px}
+  .pk2-sep{height:1px;background:rgba(255,255,255,.18);margin:9px 0 8px}
+  .pk2-nh{display:flex;align-items:center;justify-content:space-between;font-size:10.5px;opacity:.72;margin-bottom:5px}
+  .pk2-notifs{display:flex;flex-direction:column;gap:5px;position:relative;z-index:1}
+  .pk2-notif{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.13);border-radius:12px;padding:6px 9px;min-width:0}
+  .pk2-nico{width:26px;height:26px;flex:none;border-radius:8px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+  .pk2-nico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .pk2-ntx{flex:1;min-width:0}
+  .pk2-ntx b{display:block;font-size:10.5px;opacity:.82;font-weight:600;line-height:1.2}
+  .pk2-ntx span{display:block;font-size:12px;margin-top:2px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk2-nmore{font-size:10.5px;opacity:.7;text-align:right;margin-top:3px}
+  .pk2-alert{display:flex;align-items:center;gap:7px;margin:8px 12px 0;padding:6px 11px;border-radius:11px;
+    background:rgba(214,158,46,.10);border:1px solid rgba(214,158,46,.28);font-size:11.5px;color:var(--ink-2)}
+  .pk2-dot{width:7px;height:7px;border-radius:99px;background:#d69e2e;flex:none}
+  .pk2-alert b{color:var(--ink);font-weight:600}
+  .pk2-me{margin:8px 12px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 12px;display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink-3)}
+  .pk2-me b{font-size:12.5px;color:var(--ink);font-weight:600}
+  .pk2-me i{margin-left:auto;font-style:normal;font-size:11.5px;color:var(--ui-primary,var(--green))}
+  .pk2-bdry{margin:5px 14px 0;font-size:10.5px;color:var(--ink-3);display:flex;align-items:center;gap:5px}
+  .pk2-bdry svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.6}
+  .pk2-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;margin:10px 12px 0}
+  .pk2-icon{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:transparent;font-family:inherit;cursor:pointer;padding:0;min-width:0}
+  .pk2-ico{width:44px;height:44px;border-radius:14px;background:var(--card);border:1px solid var(--line);
+    display:flex;align-items:center;justify-content:center;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.03)}
+  .pk2-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .pk2-nm{font-size:11px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .pk2-acts{margin:10px 12px 0;display:flex;flex-direction:column;gap:7px}
+  .pk2-main{width:100%;padding:9px 14px;border-radius:13px;border:1px solid var(--ui-primary,var(--green));
+    background:var(--ui-primary,var(--green));color:#fff;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:8px}
+  .pk2-main svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  :root[data-beautify="editorial"] .pk2-main{color:#A6533B}
+  :root[data-beautify="pixel"] .pk2-main{color:#0F380F}
+  :root[data-beautify="brutal"] .pk2-main{color:#FF5A5F}
+  .pk2-subrow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pk2-sub{border:1px solid var(--line);background:var(--card);border-radius:13px;padding:8px 10px;text-align:left;
+    font-family:inherit;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--ink);min-width:0}
+  .pk2-sico{width:28px;height:28px;flex:none;border-radius:9px;background:var(--bar,rgba(127,127,127,.09));
+    display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+  .pk2-sico svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .pk2-sub b{display:block;font-size:11.5px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk2-sub span{display:block;font-size:10px;color:var(--ink-3);margin-top:2px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pk2-refresh{margin:9px 12px 0;width:calc(100% - 24px);display:flex;align-items:center;justify-content:center;gap:6px;
+    padding:8px 12px;border:1px dashed var(--ctl-border,var(--line));border-radius:11px;background:transparent;
+    color:var(--ink-2);font-family:inherit;font-size:11.5px;cursor:pointer}
+  .pk2-refresh svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .pk2-foot{margin:7px 16px 8px;font-size:10.5px;line-height:1.6;color:var(--ink-3);text-align:center}
+  /* 设置页新增开关卡片 */
+  .pk2-set{margin:12px 12px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+  .pk2-set .h{display:flex;align-items:center;justify-content:space-between}
+  .pk2-set .h b{font-size:13px;color:var(--ink)}
+  .pk2-set .seg{display:flex;gap:6px;margin-top:10px}
+  .pk2-set .seg button{flex:1;border:1px solid var(--line);background:transparent;color:var(--ink-2);font-family:inherit;font-size:11.5px;border-radius:9px;padding:7px 4px;cursor:pointer}
+  .pk2-set .seg button.on{border-color:var(--ui-primary,var(--green));color:var(--ui-primary,var(--green));background:rgba(7,193,96,.08);font-weight:600}
+  .pk2-set p{margin:9px 0 0;font-size:10.5px;line-height:1.6;color:var(--ink-3)}
+  .pk2-row{margin:10px 12px 0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--ink)}
+  .pk2-row span{font-size:11px;color:var(--ink-3)}
+  @media(max-width:980px){.pair{grid-template-columns:1fr}.gallery{padding:0 12px 40px}header.top,.warnbar{margin-left:12px;margin-right:12px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>查手机 · 当前界面怎么改</h1>
+  <p>按你截图里的真实页面做「现状 → 改后」对照，只动这一页与设置入口，不改其它玩法。顶部可切五套主题 + 夜间，验证改后是否跟随全局风格。</p>
+  <div class="themesw" id="themesw">
+    <span class="tlab">主题对照</span>
+    <button data-preset="default|light" class="on">默认浅色</button>
+    <button data-preset="default|dark">默认夜间</button>
+    <button data-preset="editorial|light">编辑杂志</button>
+    <button data-preset="pixel|light">复古掌机</button>
+    <button data-preset="brutal|light">粗野撞色</button>
+    <button data-preset="night|dark">夜间预设</button>
+  </div>
+</header>
+
+<div class="warnbar">
+  <b>这次改的核心：</b>去掉「查手机」里所有预设内容与主观引导——假通知、假备注、<code>TA 还没开口</code>、<code>用 TA 的手机给谁发消息 / 发朋友圈 / 改手机里的东西</code>、<code>手机放回原处</code> 全部删掉。<b>改后就是一台能直接上手的空手机</b>，和用自己手机一样：点图标就能聊、能发、能改，没有旁白、没有动作提示、没有被发现提醒；要生成内容只在手机「设置」里手动刷。
+</div>
+
+<div class="gallery">
+  <!-- ============ 01 查手机首页 ============ -->
+  <section class="pair">
+    <div class="pair-hd"><span class="no">1</span><h2>查手机 · 一台可直接操作的空手机</h2><span>无预设内容 / 无引导提示 / 无旁白，跟用自己手机一样</span></div>
+    <div class="col before">
+      <div class="lab"><i></i>现状（按截图还原）</div>
+      <div class="device"><div class="screen vp-scope">
+        <div class="statusbar on-dark" style="background:#ededed;color:#1c232b"><span>23:33</span><div class="r"><svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg><svg width="15" height="12" viewBox="0 0 24 20" fill="currentColor"><path d="M12 17.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" transform="translate(-13 -8.7) scale(1.1)"/><path d="M2 6.8C6 3.2 9.6 2 12 2s6 1.2 10 4.8l-1.6 1.9C16.8 5.6 14 4.7 12 4.7s-4.8.9-8.4 4z"/></svg><svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="currentColor" stroke-opacity=".5"/><rect x="2" y="2" width="17" height="9" rx="2.2" fill="currentColor"/></svg></div></div>
+        <div class="view pk-skin" style="display:flex;flex-direction:column">
+          <div class="nav"><button class="back">←</button><div class="title">查手机</div><button class="act">设置</button></div>
+          <div class="body" style="flex:1;overflow:hidden">
+            <div class="pk-lock pk-wall-plum">
+              <div class="pk-lock-top"><span>23:33</span><span>●●● ▮</span></div>
+              <div class="pk-lock-time">23:33</div>
+              <div class="pk-lock-day">12 月 22 日 · 天才 的手机</div>
+              <div class="pk-notifs">
+                <div class="pk-notif"><b>聊天 · L</b><span>……有些话还是要说清楚吧</span></div>
+                <div class="pk-notif"><b>备忘录</b><span>周六 19:00 · 那家店（她说过想试试）</span></div>
+              </div>
+            </div>
+            <div class="pk-me"><span>TA 给你的备注</span><b>你</b><i>改 ›</i></div>
+            <div class="pk-grid">
+              <button class="pk-icon"><span class="pk-ico"><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3.5v-3.5h-.5z"/></svg></span><span class="pk-nm">聊天</span></button>
+              <button class="pk-icon"><span class="pk-ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 16.5l4.5-4 3.5 3 3-2 4 3.5"/></svg></span><span class="pk-nm">相册</span></button>
+              <button class="pk-icon"><span class="pk-ico"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9.5 12h5M9.5 15.5h5"/></svg></span><span class="pk-nm">备忘录</span></button>
+              <button class="pk-icon"><span class="pk-ico"><svg viewBox="0 0 24 24"><path d="M6 4.5l3.5 14 2-5.5 5.5-2z"/></svg></span><span class="pk-nm">通话</span></button>
+              <button class="pk-icon"><span class="pk-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span><span class="pk-nm">朋友圈</span></button>
+              <button class="pk-icon"><span class="pk-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/></svg></span><span class="pk-nm">设置</span></button>
+            </div>
+            <div class="pk-acts">
+              <button class="pk-act primary">用 TA 的手机给谁发消息</button>
+              <button class="pk-act">以 TA 的身份发一条朋友圈</button>
+              <button class="pk-act">改 TA 手机里的东西</button>
+            </div>
+            <p class="pk-foot">手机放回原处，看起来一切正常 · 内容只在本机</p>
+          </div>
+          <div class="ann">
+            <div class="box" style="left:12px;right:12px;top:170px;height:145px"></div>
+            <div class="tag" style="right:16px;top:150px">A · 假通知（buildLocal 写死）</div>
+            <div class="box" style="left:10px;right:10px;top:326px;height:20px"></div>
+            <div class="tag" style="right:14px;top:306px">B · 假备注「你」+「TA 还没开口」提醒</div>
+            <div class="box" style="left:12px;right:12px;top:510px;height:225px"></div>
+            <div class="tag" style="right:14px;top:490px">C · 动作引导与旁白全部删掉</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="note">A 锁屏假通知；B 预填备注与「被发现 / TA 还没开口」提示；C 「用 TA 的手机发消息 / 发朋友圈 / 改东西」和「手机放回原处」都是主观引导，不需要。</div>
+    </div>
+
+    <div class="col after">
+      <div class="lab"><i></i>改后（默认浅色）</div>
+      <div class="device"><div class="screen vp-scope" id="afterMain" data-beautify="default" data-theme="light">
+        <div class="statusbar" style="background:transparent"><span>23:33</span><div class="r"><svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="4.5" y="6" width="3" height="6" rx="1"/><rect x="9" y="3.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0.5" width="3" height="11.5" rx="1"/></svg><svg width="15" height="12" viewBox="0 0 24 20" fill="currentColor"><path d="M12 17.5a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" transform="translate(-13 -8.7) scale(1.1)"/><path d="M2 6.8C6 3.2 9.6 2 12 2s6 1.2 10 4.8l-1.6 1.9C16.8 5.6 14 4.7 12 4.7s-4.8.9-8.4 4z"/></svg><svg width="24" height="12" viewBox="0 0 26 13" fill="none"><rect x="0.5" y="0.5" width="22" height="12" rx="3.5" stroke="currentColor" stroke-opacity=".5"/><rect x="2" y="2" width="17" height="9" rx="2.2" fill="currentColor"/></svg></div></div>
+        <div class="view" style="display:flex;flex-direction:column;position:absolute;inset:30px 0 0">
+          <div class="body" style="flex:1;overflow:hidden">
+            <div class="pk2-lock pk2-wall-plum">
+              <div class="pk2-lock-top"><span>23:33</span><span>●●● ▮</span></div>
+              <div class="pk2-time">23:33</div>
+              <div class="pk2-day">12 月 22 日 · 天才 的手机</div>
+            </div>
+            <div class="pk2-grid">
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3.5v-3.5h-.5z"/></svg></span><span class="pk2-nm">聊天</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 16.5l4.5-4 3.5 3 3-2 4 3.5"/></svg></span><span class="pk2-nm">相册</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9.5 12h5"/></svg></span><span class="pk2-nm">备忘录</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M6 4.5l3.5 14 2-5.5 5.5-2z"/></svg></span><span class="pk2-nm">通话</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></span><span class="pk2-nm">朋友圈</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3.5v2M12 18.5v2M3.5 12h2M18.5 12h2"/></svg></span><span class="pk2-nm">设置</span></button>
+            </div>
+          </div>
+          <div class="pk2-homebar"></div>
+        </div>
+      </div></div>
+      <div class="note">没有标题栏、没有旁白、没有动作按钮：锁屏只有时间日期，下面就是 6 个能直接点进去操作的 App。想生成内容只在「设置」里手动刷，不刷就一直空着。</div>
+    </div>
+  </section>
+
+  <!-- ============ 02 设置页新增开关 ============ -->
+  <section class="pair">
+    <div class="pair-hd"><span class="no">2</span><h2>查手机设置 · 只留生成与外观</h2><span>删掉「被发现 / 能做什么 / TA 的反应」，不限制操作权限</span></div>
+    <div class="col before">
+      <div class="lab"><i></i>现状</div>
+      <div class="device"><div class="screen vp-scope">
+        <div class="statusbar"><span>23:33</span></div>
+        <div class="view" style="display:flex;flex-direction:column">
+          <div class="nav"><button class="back">←</button><div class="title">查手机设置</div></div>
+          <div class="body" style="flex:1;overflow:hidden">
+            <div class="pk2-row"><b>被发现</b><span>下次开口时 ›</span></div>
+            <div class="pk2-row"><b>能做什么</b><span>发消息 / 删除 / 改备注 ›</span></div>
+            <div class="pk2-row"><b>TA 的反应</b><span>只影响语气 ›</span></div>
+          </div>
+          <div class="ann">
+            <div class="box" style="left:12px;right:12px;top:60px;height:110px"></div>
+            <div class="tag" style="right:16px;top:40px">A · 被发现 / 能做什么 / TA 的反应，全部不需要</div>
+            <div class="box" style="left:12px;right:12px;top:252px;height:140px"></div>
+            <div class="tag" style="right:16px;top:232px">B · 外观写死 .pk-skin，设置里没有入口</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="note">A 这套「被发现 / 反应」的剧情限制与提示全部删掉，操作权限完全放开；B 夜间下外观写死浅色，补外观开关。</div>
+    </div>
+    <div class="col after">
+      <div class="lab"><i></i>改后</div>
+      <div class="device"><div class="screen vp-scope" id="afterSet" data-beautify="default" data-theme="light">
+        <div class="statusbar"><span>23:33</span></div>
+        <div class="view" style="display:flex;flex-direction:column">
+          <div class="nav"><button class="back">←</button><div class="title">查手机设置</div></div>
+          <div class="body" style="flex:1;overflow:hidden">
+            <div class="pk2-set">
+              <div class="h"><b>手机内容</b><span style="font-size:11px;color:var(--ink-3)">默认空白</span></div>
+              <p>首次进入不预置聊天、通知、备忘录、相册、通话、朋友圈，也不发请求；只有你主动刷新才生成。</p>
+              <div class="seg"><button class="on">刷新生成整机</button><button>清空为空白</button></div>
+            </div>
+            <div class="pk2-set">
+              <div class="h"><b>TA 的手机外观</b><span style="font-size:11px;color:var(--ink-3)">新增</span></div>
+              <div class="seg"><button class="on">跟随全局主题</button><button>固定默认皮肤</button></div>
+              <p>跟随主题时，仅锁屏壁纸保留 TA 的个性渐变，其余卡片、按钮与夜间配色与全 App 一致。</p>
+            </div>
+          </div>
+        </div>
+      </div></div>
+      <div class="note">只保留「内容生成 / 清空」与「外观」两项；没有被发现、没有反应、没有操作权限限制——想发就发、想改就改，跟自己手机一样。</div>
+    </div>
+  </section>
+
+  <!-- ============ 03 刷新之后才有内容 ============ -->
+  <section class="pair">
+    <div class="pair-hd"><span class="no">3</span><h2>设置里手动刷新 · 前后对照</h2><span>不刷新就一直是第 1 屏的空白状态</span></div>
+    <div class="col before">
+      <div class="lab"><i></i>默认（未刷新）</div>
+      <div class="device"><div class="screen vp-scope">
+        <div class="statusbar"><span>23:33</span></div>
+        <div class="view" style="display:flex;flex-direction:column;position:absolute;inset:30px 0 0">
+          <div class="body" style="flex:1;overflow:hidden">
+            <div class="pk2-lock pk2-wall-plum">
+              <div class="pk2-lock-top"><span>23:33</span><span>●●● ▮</span></div>
+              <div class="pk2-time">23:33</div>
+              <div class="pk2-day">12 月 22 日 · 天才 的手机</div>
+            </div>
+            <div class="pk2-grid">
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3.5v-3.5h-.5z"/></svg></span><span class="pk2-nm">聊天</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 16.5l4.5-4 3.5 3 3-2 4 3.5"/></svg></span><span class="pk2-nm">相册</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9.5 12h5"/></svg></span><span class="pk2-nm">备忘录</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M6 4.5l3.5 14 2-5.5 5.5-2z"/></svg></span><span class="pk2-nm">通话</span></button>
+            </div>
+          </div>
+          <div class="pk2-homebar"></div>
+        </div>
+      </div></div>
+      <div class="note">无通知、无消息、无备忘录，什么都没有。</div>
+    </div>
+    <div class="col after">
+      <div class="lab"><i></i>点「刷新生成」之后</div>
+      <div class="device"><div class="screen vp-scope" data-beautify="default" data-theme="light">
+        <div class="statusbar"><span>23:33</span></div>
+        <div class="view" style="display:flex;flex-direction:column;position:absolute;inset:30px 0 0">
+          <div class="body" style="flex:1;overflow:hidden">
+            <div class="pk2-lock pk2-wall-plum">
+              <div class="pk2-lock-top"><span>23:33</span><span>●●● ▮</span></div>
+              <div class="pk2-time">23:33</div>
+              <div class="pk2-day">12 月 22 日 · 天才 的手机</div>
+              <div class="pk2-sep"></div>
+              <div class="pk2-nh"><span>锁屏通知</span><span>刷新后生成</span></div>
+              <div class="pk2-notifs">
+                <div class="pk2-notif">
+                  <span class="pk2-nico"><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3.5v-3.5h-.5z"/></svg></span>
+                  <span class="pk2-ntx"><b>聊天 · 按人设生成</b><span>由刷新生成，不是默认写死</span></span>
+                </div>
+                <div class="pk2-notif">
+                  <span class="pk2-nico"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9.5 12h5"/></svg></span>
+                  <span class="pk2-ntx"><b>备忘录</b><span>由刷新生成，不是默认写死</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="pk2-grid">
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M4.5 6.5a2 2 0 0 1 2-2h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H10l-4 3.5v-3.5h-.5z"/></svg></span><span class="pk2-nm">聊天</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.7"/><path d="M4.5 16.5l4.5-4 3.5 3 3-2 4 3.5"/></svg></span><span class="pk2-nm">相册</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M6.5 3.5h8l4 4v13h-12z"/><path d="M14.5 3.5v4h4M9.5 12h5"/></svg></span><span class="pk2-nm">备忘录</span></button>
+              <button class="pk2-icon"><span class="pk2-ico"><svg viewBox="0 0 24 24"><path d="M6 4.5l3.5 14 2-5.5 5.5-2z"/></svg></span><span class="pk2-nm">通话</span></button>
+            </div>
+          </div>
+          <div class="pk2-homebar"></div>
+        </div>
+      </div></div>
+      <div class="note">只有在「设置」里点了刷新（整机重写 / 单页刷新），才按人设生成内容；平时一直空着，没有预设通知也没有提示。</div>
+    </div>
+  </section>
+
+  <!-- ============ 04 五主题 + 夜间对照 ============ -->
+  <section class="pair">
+    <div class="pair-hd"><span class="no">4</span><h2>默认空白态 · 主题一致性</h2><span>顶部切换会同步改变下面 6 屏</span></div>
+    <div class="col" style="grid-column:1/-1;width:100%">
+      <div class="row-cards">
+        <div class="mini-wrap"><div class="mt">默认 · 浅色</div><div class="device"><div class="screen vp-scope" data-mini="default|light"></div></div></div>
+        <div class="mini-wrap"><div class="mt">默认 · 夜间</div><div class="device"><div class="screen vp-scope" data-mini="default|dark"></div></div></div>
+        <div class="mini-wrap"><div class="mt">编辑杂志</div><div class="device"><div class="screen vp-scope" data-mini="editorial|light"></div></div></div>
+        <div class="mini-wrap"><div class="mt">复古掌机</div><div class="device"><div class="screen vp-scope" data-mini="pixel|light"></div></div></div>
+        <div class="mini-wrap"><div class="mt">粗野撞色</div><div class="device"><div class="screen vp-scope" data-mini="brutal|light"></div></div></div>
+        <div class="mini-wrap"><div class="mt">夜间预设</div><div class="device"><div class="screen vp-scope" data-mini="night|dark"></div></div></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+const src = document.querySelector('#afterMain').innerHTML;
+document.querySelectorAll('[data-mini]').forEach(el => { el.innerHTML = src; });
+const btns = [...document.querySelectorAll('#themesw [data-preset]')];
+function apply(preset){
+  const [be, th] = preset.split('|');
+  document.documentElement.dataset.beautify = be;
+  document.documentElement.dataset.theme = th;
+  ['#afterMain','#afterSet'].forEach(sel => {
+    const el = document.querySelector(sel);
+    if (el) { el.dataset.beautify = be; el.dataset.theme = th; }
+  });
+  document.querySelectorAll('[data-mini]').forEach(el => {
+    const [b, t] = el.dataset.mini.split('|');
+    el.dataset.beautify = b; el.dataset.theme = t;
+  });
+  btns.forEach(x => x.classList.toggle('on', x.dataset.preset === preset));
+}
+btns.forEach(b => b.onclick = () => apply(b.dataset.preset));
+apply('default|light');
+</script>
+</body>
+</html>
